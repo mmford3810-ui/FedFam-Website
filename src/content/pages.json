@@ -1,0 +1,92 @@
+[
+  {
+    "path": "/",
+    "title": "Home",
+    "description": "A community for federal employees, contractors, and families. Find resources and your federal family."
+  },
+  {
+    "path": "/about",
+    "title": "About FedFam",
+    "description": "Our story, our four pillars, and a family rooted in service since the 2018–2019 shutdown."
+  },
+  {
+    "path": "/resources",
+    "title": "Resource center",
+    "description": "Search federal workforce resources by topic, audience, and need."
+  },
+  {
+    "path": "/unemployment",
+    "title": "Shutdown assistance",
+    "description": "Starting points for unemployment, food assistance, finances, pay, and local support."
+  },
+  {
+    "path": "/shutdownresources",
+    "title": "Shutdown information",
+    "description": "Planning information and a clearly labeled archive of historical shutdown assistance."
+  },
+  {
+    "path": "/community",
+    "title": "Our community",
+    "description": "Connect with federal employees, contractors, and their families nationally and locally."
+  },
+  {
+    "path": "/stategroups",
+    "title": "State \u0026 regional communities",
+    "description": "Find your local federal family in the FedFam regional directory."
+  },
+  {
+    "path": "/news",
+    "title": "News \u0026 media",
+    "description": "Explore the FedFam newsletter, Substack, and FedUpward Podcast."
+  },
+  {
+    "path": "/podcast",
+    "title": "FedUpward Podcast",
+    "description": "Conversations and strategies for federal life with host Love Rutledge."
+  },
+  {
+    "path": "/newsletter-sign-up",
+    "title": "FedFam newsletter",
+    "description": "Get community updates, useful resources, and news from FedFam in your inbox."
+  },
+  {
+    "path": "/shop",
+    "title": "The FedFam shop",
+    "description": "Explore FedFam mugs and lapel pins, and find the official merchandise shop."
+  },
+  {
+    "path": "/donate",
+    "title": "Support the mission",
+    "description": "Support FedFam’s work in connection, outreach, resources, and wellness."
+  },
+  {
+    "path": "/contact",
+    "title": "Contact FedFam",
+    "description": "Reach FedFam by email or phone and find the right community or resource."
+  },
+  {
+    "path": "/privacy",
+    "title": "Privacy notice",
+    "description": "How FedFam handles newsletter subscriptions, website information, and third-party services."
+  },
+  {
+    "path": "/accessibility",
+    "title": "Accessibility information",
+    "description": "Accessibility features and how to report a barrier when using the FedFam website."
+  },
+  {
+    "path": "/dashboard",
+    "title": "Member sign in",
+    "description": "Access your FedFam membership and find help with your account."
+  },
+  {
+    "path": "/search",
+    "title": "Search FedFam",
+    "description": "Search FedFam pages, resources, regional communities, and media."
+  },
+  {
+    "path": "/fedfam-music",
+    "title": "Community playlists",
+    "description": "Listen to community playlists on Spotify."
+  }
+]

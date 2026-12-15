@@ -1,0 +1,250 @@
+[
+  {
+    "name": "Alabama",
+    "designation": "State community",
+    "region": "South",
+    "url": "http://www.facebook.com/groups/fedfamalabama/",
+    "description": "A place for federal employees, contractors, and families connected to Alabama.",
+    "verificationStatus": "source-listed"
+  },
+  {
+    "name": "Arizona",
+    "designation": "State community",
+    "region": "West",
+    "url": "https://www.facebook.com/groups/fedfamarizona",
+    "description": "A place for federal employees, contractors, and families connected to Arizona.",
+    "verificationStatus": "source-listed"
+  },
+  {
+    "name": "California",
+    "designation": "State community",
+    "region": "West",
+    "url": "https://www.facebook.com/groups/fedfamcalifornia",
+    "description": "A place for federal employees, contractors, and families connected to California.",
+    "verificationStatus": "source-listed"
+  },
+  {
+    "name": "Colorado",
+    "designation": "State community",
+    "region": "West",
+    "url": "https://www.facebook.com/groups/fedfamcolorado",
+    "description": "A place for federal employees, contractors, and families connected to Colorado.",
+    "verificationStatus": "source-listed"
+  },
+  {
+    "name": "Dakotas",
+    "designation": "Regional community",
+    "region": "Midwest",
+    "url": "http://www.facebook.com/groups/fedfamdakotas/",
+    "description": "A place for federal employees, contractors, and families connected to Dakotas.",
+    "verificationStatus": "source-listed"
+  },
+  {
+    "name": "DMV",
+    "designation": "Regional community",
+    "region": "South",
+    "url": "https://www.facebook.com/groups/fedfamDMV",
+    "description": "A place for federal employees, contractors, and families connected to DMV.",
+    "verificationStatus": "source-listed"
+  },
+  {
+    "name": "Florida",
+    "designation": "State community",
+    "region": "South",
+    "url": "https://www.facebook.com/groups/fedfamflorida",
+    "description": "A place for federal employees, contractors, and families connected to Florida.",
+    "verificationStatus": "source-listed"
+  },
+  {
+    "name": "Georgia",
+    "designation": "State community",
+    "region": "South",
+    "url": "https://www.facebook.com/groups/fedfamgeorgia",
+    "description": "A place for federal employees, contractors, and families connected to Georgia.",
+    "verificationStatus": "source-listed"
+  },
+  {
+    "name": "Hawaii",
+    "designation": "State community",
+    "region": "West",
+    "url": "https://www.facebook.com/groups/fedfamhawaii",
+    "description": "A place for federal employees, contractors, and families connected to Hawaii.",
+    "verificationStatus": "source-listed"
+  },
+  {
+    "name": "Illinois",
+    "designation": "State community",
+    "region": "Midwest",
+    "url": "https://www.facebook.com/groups/fedfamillinois",
+    "description": "A place for federal employees, contractors, and families connected to Illinois.",
+    "verificationStatus": "source-listed"
+  },
+  {
+    "name": "International",
+    "designation": "Regional community",
+    "region": "Territories & international",
+    "url": "https://www.facebook.com/groups/fedfaminternational",
+    "description": "A place for federal employees, contractors, and families connected to International.",
+    "verificationStatus": "source-listed"
+  },
+  {
+    "name": "Kentucky",
+    "designation": "State community",
+    "region": "South",
+    "url": "https://www.facebook.com/groups/fedfamkentucky",
+    "description": "A place for federal employees, contractors, and families connected to Kentucky.",
+    "verificationStatus": "source-listed"
+  },
+  {
+    "name": "Maryland",
+    "designation": "State community",
+    "region": "South",
+    "url": "http://www.facebook.com/groups/fedfammaryland/",
+    "description": "A place for federal employees, contractors, and families connected to Maryland.",
+    "verificationStatus": "source-listed"
+  },
+  {
+    "name": "Minnesota",
+    "designation": "State community",
+    "region": "Midwest",
+    "url": "https://www.facebook.com/groups/fedfamminnesota",
+    "description": "A place for federal employees, contractors, and families connected to Minnesota.",
+    "verificationStatus": "source-listed"
+  },
+  {
+    "name": "Mississippi",
+    "designation": "State community",
+    "region": "South",
+    "url": "https://www.facebook.com/groups/fedfammississippi",
+    "description": "A place for federal employees, contractors, and families connected to Mississippi.",
+    "verificationStatus": "source-listed"
+  },
+  {
+    "name": "Nebraska",
+    "designation": "State community",
+    "region": "Midwest",
+    "url": "https://www.facebook.com/groups/fedfamnebraska",
+    "description": "A place for federal employees, contractors, and families connected to Nebraska.",
+    "verificationStatus": "source-listed"
+  },
+  {
+    "name": "New England",
+    "designation": "Regional community",
+    "region": "Northeast",
+    "url": "https://www.facebook.com/groups/fedfamnewengland",
+    "description": "A place for federal employees, contractors, and families connected to New England.",
+    "verificationStatus": "source-listed"
+  },
+  {
+    "name": "New Jersey",
+    "designation": "State community",
+    "region": "Northeast",
+    "url": "https://www.facebook.com/groups/fedfamnewjersey",
+    "description": "A place for federal employees, contractors, and families connected to New Jersey.",
+    "verificationStatus": "source-listed"
+  },
+  {
+    "name": "New Mexico",
+    "designation": "State community",
+    "region": "West",
+    "url": "https://www.facebook.com/groups/fedfamnewmexico",
+    "description": "A place for federal employees, contractors, and families connected to New Mexico.",
+    "verificationStatus": "source-listed"
+  },
+  {
+    "name": "New York",
+    "designation": "State community",
+    "region": "Northeast",
+    "url": "https://www.facebook.com/groups/fedfamnewyork",
+    "description": "A place for federal employees, contractors, and families connected to New York.",
+    "verificationStatus": "source-listed"
+  },
+  {
+    "name": "North Carolina",
+    "designation": "State community",
+    "region": "South",
+    "url": "https://www.facebook.com/groups/fedfamnorthcarolina",
+    "description": "A place for federal employees, contractors, and families connected to North Carolina.",
+    "verificationStatus": "source-listed"
+  },
+  {
+    "name": "Ohio",
+    "designation": "State community",
+    "region": "Midwest",
+    "url": "https://www.facebook.com/groups/fedfamohio",
+    "description": "A place for federal employees, contractors, and families connected to Ohio.",
+    "verificationStatus": "source-listed"
+  },
+  {
+    "name": "Oklahoma",
+    "designation": "State community",
+    "region": "South",
+    "url": "https://www.facebook.com/groups/fedfamOklahoma",
+    "description": "A place for federal employees, contractors, and families connected to Oklahoma.",
+    "verificationStatus": "source-listed"
+  },
+  {
+    "name": "Pennsylvania",
+    "designation": "State community",
+    "region": "Northeast",
+    "url": "http://www.facebook.com/groups/fedfampennsylvania/",
+    "description": "A place for federal employees, contractors, and families connected to Pennsylvania.",
+    "verificationStatus": "source-listed"
+  },
+  {
+    "name": "Puerto Rico",
+    "designation": "Territorial community",
+    "region": "Territories & international",
+    "url": "https://www.facebook.com/groups/fedfampuertorico",
+    "description": "A place for federal employees, contractors, and families connected to Puerto Rico.",
+    "verificationStatus": "source-listed"
+  },
+  {
+    "name": "Tennessee",
+    "designation": "State community",
+    "region": "South",
+    "url": "https://www.facebook.com/groups/fedfamtennessee",
+    "description": "A place for federal employees, contractors, and families connected to Tennessee.",
+    "verificationStatus": "source-listed"
+  },
+  {
+    "name": "Texas",
+    "designation": "State community",
+    "region": "South",
+    "url": "http://www.facebook.com/groups/fedfamtexas/",
+    "description": "A place for federal employees, contractors, and families connected to Texas.",
+    "verificationStatus": "source-listed"
+  },
+  {
+    "name": "Virginia",
+    "designation": "State community",
+    "region": "South",
+    "url": "http://www.facebook.com/groups/fedfamvirginia/",
+    "description": "A place for federal employees, contractors, and families connected to Virginia.",
+    "verificationStatus": "source-listed"
+  },
+  {
+    "name": "Vermont",
+    "designation": "State community",
+    "region": "Northeast",
+    "url": "https://www.facebook.com/groups/fedfamVermont",
+    "description": "A place for federal employees, contractors, and families connected to Vermont.",
+    "verificationStatus": "source-listed"
+  },
+  {
+    "name": "Washington State",
+    "designation": "State community",
+    "region": "West",
+    "url": "http://www.facebook.com/groups/fedfamwashingtonstate/",
+    "description": "A place for federal employees, contractors, and families connected to Washington State.",
+    "verificationStatus": "source-listed"
+  },
+  {
+    "name": "West Virginia",
+    "designation": "State community",
+    "region": "South",
+    "url": "http://www.facebook.com/groups/fedfamwestvirginia",
+    "description": "A place for federal employees, contractors, and families connected to West Virginia.",
+    "verificationStatus": "source-listed"
+  }
+]

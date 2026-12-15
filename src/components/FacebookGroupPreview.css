@@ -1,0 +1,118 @@
+.facebook-community {
+  background: var(--white);
+  border-top: 1px solid var(--line);
+}
+.facebook-community-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 28px;
+  margin-bottom: 36px;
+}
+.facebook-community-heading h2 {
+  margin-bottom: 0;
+  max-width: 760px;
+}
+.facebook-community-heading .eyebrow {
+  margin-bottom: 12px;
+}
+.facebook-community-heading .button {
+  flex-shrink: 0;
+}
+.facebook-community-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 500px);
+  gap: 80px;
+  border-top: 2px solid var(--navy);
+  padding-top: 32px;
+}
+.facebook-group-intro {
+  max-width: 420px;
+}
+.facebook-group-intro > img {
+  width: 85px;
+  height: auto;
+  margin-bottom: 28px;
+}
+.facebook-group-intro h3 {
+  font-family: var(--font-editorial);
+  font-weight: 400;
+  font-size: 1.55rem;
+  line-height: 1.5;
+  letter-spacing: -0.035em;
+}
+.facebook-group-intro > p:not(.eyebrow) {
+  color: var(--muted);
+}
+.facebook-group-intro .eyebrow {
+  margin-bottom: 10px;
+}
+.facebook-group-intro .facebook-group-note {
+  font-size: 0.75rem;
+  margin: 20px 0 0;
+}
+.facebook-community-links {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 20px;
+}
+.facebook-preview-caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 22px;
+  font-size: 0.75rem;
+  color: var(--muted);
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.facebook-preview-caption > span:first-child {
+  color: var(--navy);
+  font-weight: 600;
+}
+.facebook-live-container {
+  min-width: 0;
+  margin-top: 22px;
+  min-height: 700px;
+  background: var(--cream);
+}
+.facebook-live-frame {
+  display: block;
+  max-width: 100%;
+  border: 0;
+  background: var(--white);
+}
+.facebook-preview-footer {
+  margin-top: 22px;
+}
+.facebook-preview-footer p {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.facebook-preview-footer [role="status"] {
+  color: var(--navy);
+}
+.facebook-preview-footer .text-link {
+  font-size: inherit;
+  margin-left: 0.3em;
+}
+@media (max-width: 1024px) {
+  .facebook-community-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    gap: 32px;
+  }
+}
+@media (max-width: 767px) {
+  .facebook-community-heading {
+    display: block;
+  }
+  .facebook-community-heading .button {
+    margin-top: 22px;
+  }
+  .facebook-community-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+}

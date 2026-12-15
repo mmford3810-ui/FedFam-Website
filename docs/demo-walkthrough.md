@@ -1,0 +1,16 @@
+# Stakeholder demonstration walkthrough
+
+Start `npm run dev` (or `npm.cmd run dev` on restricted PowerShell) in `fedfam-redesign/`, then open http://127.0.0.1:5174/. No credentials are required. Use an invented example such as `demo@example.com` for form demonstrations. All form actions are local simulations.
+
+1. **Homepage and value proposition.** Show the approved official logo, publication-style masthead, resource index, founding-history feature, text-led pillars, and media layout. Explain that the 31 figure is a count of directory entries; unconfirmed membership figures are hidden. Photography is illustrative. Logo permission covers this local demo.
+2. **Resource center.** Open Find resources. Search “unemployment,” choose Unemployment, select Federal employees, then show a no-results search and clear filters. Enable historical resources and show the clear historical labels, provider attribution, and unconfirmed review/availability wording.
+3. **Shutdown assistance.** Show the six practical pathways, separate audience guidance, and preparedness notice. Follow the benefits/contractor links to labeled historical material. No current shutdown is asserted.
+4. **State and regional communities.** Search “Virginia” (two results), choose a geographic region, clear filters, and show the alphabetical 31-entry directory. Group links are exact source destinations; Facebook manages its own access.
+5. **Organizational mission.** Open About, read the origin story and motto, and show the four pillars and independent-organization disclaimer. Demonstrate community connections without a login requirement.
+6. **Newsletter experience.** Submit an empty/invalid address, then a fictional valid address without consent, then acknowledge the demo consent. The success message explicitly says no information was submitted or added to a list. The field clears.
+7. **Donation experience.** Choose Monthly, choose Other, enter an invalid negative amount, then enter 125.50. Show the amount/frequency preview and demo confirmation. No checkout or payment fields exist.
+8. **Merchandise.** Show the two source-listed products, the mug’s observed out-of-stock status, pin’s observed $12.00 price, catalog reference panels labeled as awaiting actual photographs, and disabled purchasing actions.
+9. **Mobile responsiveness.** Use 390px browser device emulation. Open the menu, tab within it, close with Escape, and navigate to Resources. Show readable body text, stacked filters, and card layouts. Screenshots of all six requested widths are in `docs/screenshots/`.
+10. **Future integration architecture.** Review `integration-requirements.md`: newsletter provider, hosted donations, existing store, membership review, optional CMS, and privacy-approved analytics. Changing site mode alone does not enable a provider. Preview the draft privacy/accessibility pages and approval checklist.
+
+Also demonstrate the global search with “Love Rutledge” and “Virginia,” an unknown route’s 404 page, and `/copy-of-georgia` (a historical Illinois page despite its legacy path). The historical archive is separate from geographic community groups. No live external signup or payment should be submitted during the demonstration.
