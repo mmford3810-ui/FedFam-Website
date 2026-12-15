@@ -1,0 +1,14 @@
+FEDFAM - GITHUB-READY SOURCE COPY
+
+1. Extract the ZIP completely if you downloaded it.
+2. In your intended GitHub repository, choose Add file > Upload files.
+3. Upload the CONTENTS of this folder, including the dotfiles. package.json must be at the repository's top level.
+4. Commit the uploaded files when you are ready.
+5. Follow DEPLOYMENT.md for Cloudflare Pages settings.
+
+Do not upload the ZIP itself as the website source.
+The original working project remains at C:\Users\Matt\Documents\fedfam-redesign.
+This clean snapshot omits dependencies, build output, private environment files and Git history.
+If using GitHub Desktop, create a new repository in this exported folder; no .git directory is included.
+The existing-repository instructions in DEPLOYMENT.md refer to the original working project.
+No code has been pushed or published by the assistant.
