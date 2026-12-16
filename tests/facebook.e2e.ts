@@ -27,7 +27,7 @@ test("official Page timeline is embedded in the requested section with separate 
     "https://www.facebook.com/2285419935113256",
   );
   expect(source.searchParams.get("tabs")).toBe("timeline");
-  expect(source.searchParams.get("height")).toBe("700");
+  expect(source.searchParams.get("height")).toBe("620");
   expect(
     await section.evaluate(
       (el) =>

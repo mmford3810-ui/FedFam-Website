@@ -33,7 +33,7 @@ html = html.replace(
   "</head>",
   '<meta property="og:image" content="' +
     origin +
-    '/assets/images/community.webp"/>' +
+    '/assets/images/federal-workers.jpg"/>' +
     '<script type="application/ld+json">' +
     JSON.stringify(organization) +
     "</script></head>",

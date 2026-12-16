@@ -1,18 +1,17 @@
 # Asset inventory
 
-Official logo: navy rectangular mark, white stacked FED/FAM typography and white border. On December 10, 2026 the user explicitly authorized use of the existing FedFam logo in this local demonstration. The unchanged research download is copied to `public/assets/brand/fedfam-official.png` and used in the header, footer, favicon, and clearly labeled catalog reference panels. Permission for a public production release remains part of organizational launch approval. The supplied navy/blue/red/cream palette is retained.
+Current photos: see [image-sources.md](image-sources.md). Live-site photos replace the stock images and catalog panels.
+
+Official logo: navy rectangular mark, white stacked FED/FAM typography and white border. The user authorized reuse of the existing official FedFam logo. The unchanged source download is copied to `public/assets/brand/fedfam-official.png` and used in the header, footer, and favicon. The supplied navy/blue/red/cream palette is retained.
 
 | Local asset | Source | License/permission | Use | Replacement |
 |---|---|---|---|---|
-| `public/assets/images/community.webp` | https://images.unsplash.com/photo-1529156069898-49953e39b3ac | Unsplash License: https://unsplash.com/license | Illustrative connection photograph, locally stored WebP, 1400×788 | Optional approved FedFam photography |
-| `public/assets/images/family.webp` | https://images.unsplash.com/photo-1511632765486-a01980e01a18 | Unsplash License: https://unsplash.com/license | Illustrative four-person gathering at sunset, locally stored WebP, 1000×667 | Optional approved FedFam photography |
 | Inter files emitted to `dist/assets/` | `@fontsource/inter` | SIL Open Font License 1.1; copied to `public/assets/licenses/Inter-OFL.txt` | Local body/UI fonts | No |
 | Libre Baskerville files emitted to `dist/assets/` | `@fontsource/libre-baskerville` | SIL Open Font License 1.1; copied to `public/assets/licenses/Libre-Baskerville-OFL.txt` | Local editorial fonts | No |
 | Functional Lucide SVG icons | `lucide-react` npm package | ISC; copied to `public/assets/licenses/Lucide.txt` | Search, navigation disclosures, menu/close, external destinations, and success feedback only; decorative icon tiles removed | No |
-| `public/assets/brand/fedfam-official.png` | FedFam donation-page asset; unchanged copy of `docs/research/original-logo.png` | Explicit user permission for this local demonstration, December 10, 2026 | Header/footer identity, favicon, catalog reference; no logo alteration | Confirm production release authorization |
-| Catalog reference panels | Approved logo plus HTML/CSS typography | Local logo permission and project typography | Clearly labeled references, not photographs or product mockups | Approved actual product photos still needed |
+| `public/assets/brand/fedfam-official.png` | FedFam donation-page asset; unchanged copy of `docs/research/original-logo.png` | User-authorized reuse of the existing official logo | Header/footer identity and favicon; no logo alteration | Retain official identity |
 
-Public availability is not proof of reuse permission. Unsplash imagery is illustrative and does not identify the subjects as FedFam members, federal workers, or endorsers. Individual photographer attribution was not independently verified; source asset IDs and the governing license are recorded without inventing credits. No Wix CDN asset is hotlinked by the application. Original source photos marked AdobeStock, Getty, or Shutterstock were not reused.
+Public availability is not proof of reuse permission. The former illustrative Unsplash photos are no longer shipped. No Wix CDN asset is hotlinked by the application. Current image provenance and usage are recorded in docs/image-sources.md.
 
 ## Original public asset references
 Each entry below records a distinct image URL from the crawl. Full per-page associations are retained in `research/assets.json`. Unless explicitly stated above, reuse rights are **unknown**, local filename is **none**, and the asset is **not shipped**. Obtain written permission or a licensed replacement if selected for launch.

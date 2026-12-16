@@ -28,10 +28,11 @@ export function About() {
         <div className="container editorial-grid">
           <img
             className="editorial-photo"
-            src="/assets/images/family.webp"
-            width="1000"
-            height="667"
-            alt="Four people standing together with their arms around one another at sunset"
+            src="/assets/images/treasury-building.png"
+            width="1563"
+            height="1563"
+            loading="lazy"
+            alt="American flag outside the U.S. Treasury Department"
           />
           <div>
             <p className="eyebrow">From uncertainty to connection</p>
@@ -93,10 +94,11 @@ export function Community() {
         <div className="container">
           <div className="community-feature">
             <img
-              src="/assets/images/community.webp"
-              width="1400"
-              height="788"
-              alt="Friends sharing a moment of connection"
+              src="/assets/images/us-capitol.png"
+              width="1563"
+              height="1563"
+              loading="lazy"
+              alt="The U.S. Capitol dome and an American flag"
             />
             <div>
               <p className="eyebrow">Belonging beyond your job title</p>
@@ -606,19 +608,15 @@ export function Shop() {
                 key={product.id}
                 id={product.id}
               >
-                <div className="catalog-plate">
+                <figure className="product-photo">
                   <img
-                    src="/assets/brand/fedfam-official.png"
-                    alt=""
-                    aria-hidden="true"
-                    width="1500"
-                    height="1209"
+                    src={product.image}
+                    alt={product.imageAlt}
+                    width={product.imageWidth}
+                    height={product.imageHeight}
+                    loading="lazy"
                   />
-                  <strong>
-                    {product.id === "mug" ? "11 oz." : "Lapel pin"}
-                  </strong>
-                  <span>The FedFam collection</span>
-                </div>
+                </figure>
                 <div className="product-info">
                   <p className="eyebrow">{product.detail}</p>
                   <h2>{product.name}</h2>

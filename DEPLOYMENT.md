@@ -2,13 +2,13 @@
 
 This guide applies to the standalone project at:
 
-    C:\Users\Matt\Documents\fedfam-redesign
+    C:\Users\Matt\Documents\FedFam-Website
 
 The dropshipping project is unrelated. Do not select or upload that folder.
 
-**Preparation only:** no repository has been published, no code pushed, no
-Cloudflare project created, and no domain or Wix settings changed. The publishing
-steps below are instructions for later, when you choose to proceed.
+**Current deployment:** main on https://github.com/mmford3810-ui/FedFam-Website is connected to Cloudflare Workers Builds, service fedfam-website. Its active URL is https://fedfam-website.mmford3810.workers.dev/. Pushing main triggers the existing build and deployment. The Pages instructions below are an alternative setup; do not create a second service to update the current URL.
+
+Client setup: [CLIENT-INTEGRATION-CHECKLIST.md](CLIENT-INTEGRATION-CHECKLIST.md).
 
 ## 1. What this project is
 

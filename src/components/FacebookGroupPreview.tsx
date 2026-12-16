@@ -3,7 +3,7 @@ import { External } from "./UI";
 import { site } from "../config/site";
 import "./FacebookGroupPreview.css";
 
-const feedHeight = 700;
+const feedHeight = 620;
 
 export default function FacebookGroupPreview() {
   const container = useRef<HTMLDivElement>(null);
@@ -76,33 +76,38 @@ export default function FacebookGroupPreview() {
             className="facebook-group-intro"
             aria-label="Connect with FedFam on Facebook"
           >
-            <img
-              src="/assets/brand/fedfam-official.png"
-              alt=""
-              width="1500"
-              height="1209"
-            />
-            <p className="eyebrow">FedFam on Facebook</p>
-            <h3>People who understand federal life.</h3>
-            <p>
-              Catch the latest updates from FedFam, then head to Facebook to
-              follow the Page or join the national group.
-            </p>
-            <div className="facebook-community-links">
-              <External
-                href={site.social.facebookPage}
-                className="button primary"
-              >
-                Visit the Facebook Page
-              </External>
-              <External href={site.social.facebook} className="text-link">
-                Join the national group
-              </External>
+            <figure className="facebook-community-photo">
+              <img
+                src="/assets/images/rooted-in-service.jpeg"
+                alt="Hand tending a young plant in a field at sunset"
+                width="1001"
+                height="667"
+                loading="lazy"
+              />
+            </figure>
+            <div className="facebook-community-copy">
+              <p className="eyebrow">FedFam on Facebook</p>
+              <h3>People who understand federal life.</h3>
+              <p>
+                Catch the latest updates from FedFam, then head to Facebook to
+                follow the Page or join the national group.
+              </p>
+              <div className="facebook-community-links">
+                <External
+                  href={site.social.facebookPage}
+                  className="button primary"
+                >
+                  Visit the Facebook Page
+                </External>
+                <External href={site.social.facebook} className="text-link">
+                  Join the national group
+                </External>
+              </div>
+              <p className="facebook-group-note">
+                The feed shows posts from the FedFam Page. Group discussions
+                open on Facebook.
+              </p>
             </div>
-            <p className="facebook-group-note">
-              The feed shows posts from the FedFam Page. Group discussions open
-              on Facebook.
-            </p>
           </aside>
           <div className="facebook-group-feed">
             <div className="facebook-preview-caption">

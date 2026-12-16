@@ -41,13 +41,13 @@ export default function Home() {
             </div>
             <figure className="hero-visual">
               <img
-                src="/assets/images/community.webp"
-                alt="Friends sitting together with their arms around one another"
-                width="1400"
-                height="788"
+                src="/assets/images/federal-workers.jpg"
+                alt="People holding a Defend Federal Workers sign near the U.S. Capitol"
+                width="1480"
+                height="833"
                 fetchPriority="high"
               />
-              <figcaption>Connection is where our story begins.</figcaption>
+              <figcaption>Rooted in service. Standing together.</figcaption>
             </figure>
           </div>
         </div>
