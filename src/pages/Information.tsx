@@ -7,7 +7,7 @@ import {
   MissionCTA,
 } from "../components/UI";
 import { NewsletterForm, DonationForm } from "../components/Forms";
-import { site } from "../config/site";
+import { integrations, site } from "../config/site";
 import { pillars } from "../content/organization";
 import archives from "../content/archives.json";
 import { products } from "../content/products";
@@ -583,8 +583,9 @@ export function Donate() {
               ))}
             </div>
             <Notice>
-              Online donations are currently unavailable. Please contact FedFam
-              with questions about giving.
+              {site.donationUrl || integrations.donations
+                ? "Thank you for supporting FedFam. Contact us if you have a question about giving or an existing donation."
+                : "Online donations are currently unavailable. Please contact FedFam with questions about giving."}
             </Notice>
           </div>
           <DonationForm />
@@ -623,7 +624,7 @@ export function Shop() {
                   <p>{product.description}</p>
                   {site.shopUrl ? (
                     <External
-                      href={site.shopUrl}
+                      href={site.productUrls[product.id] || site.shopUrl}
                       className="button secondary full"
                     >
                       View in the shop
@@ -718,9 +719,9 @@ export function Privacy() {
           <h2>Newsletter subscriptions</h2>
           <p>
             When you subscribe, your email address and subscription preferences
-            are sent to the newsletter service. A confirmation email may be
-            required before your subscription becomes active. You can
-            unsubscribe using the link in any newsletter.
+            are collected through FedFam's Wix signup form and stored in Wix. A
+            confirmation email is required before your subscription becomes
+            active. You can unsubscribe using the link in any newsletter.
           </p>
           <h2>Payments, orders, and member accounts</h2>
           <p>

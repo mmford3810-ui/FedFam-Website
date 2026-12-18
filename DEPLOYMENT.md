@@ -65,32 +65,33 @@ References: [Pages Git integration](https://developers.cloudflare.com/pages/get-
 
 ## 2. Current launch action items
 
-The user has not supplied the newsletter, store or member service URLs. They are
-documented as action items, not replaced with invented links.
+The newsletter is connected to a verified standalone Wix form recorded in
+src/content/wix-services.json. A test submission reached Wix CRM as Subscription
+Pending. Complete its email confirmation to verify the final subscribed status.
 
-| Item             | Current behavior                                                                  | Required action                                                                               |
-| ---------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Newsletter       | Signup stays unavailable unless a real connection is configured                   | Obtain the Wix standalone subscription form share URL, or implement the native newsletter API |
-| Shop             | The collection and contact links remain; no pretend checkout or unverified prices | Supply the verified official store URL and test an actual order workflow                      |
-| Member account   | Public account/help page remains; no fake sign-in                                 | Supply the real member sign-in URL and verify account access                                  |
-| Stripe donations | Intentionally disabled, as previously requested                                   | Keep disabled until the real Stripe server/checkout integration is finished                   |
-| Domain           | Existing site remains untouched                                                   | Confirm registrar access and existing DNS/mail records before cutover                         |
+On the current staging site, shop, product, donation, and member links open the
+existing Wix website. No original Wix settings were changed. These temporary
+shortcuts are disabled in production builds and on the original domain to avoid
+navigation loops.
 
-A production **asset build** can succeed with these services unconnected. This
-preserves the existing unavailable states. It does not mean that those features
-are live.
+| Item | Current behavior | Before domain cutover |
+| --- | --- | --- |
+| Newsletter | Real Wix-hosted signup, required consent, double opt-in | Verify confirmation and unsubscribe; keep Wix Email Marketing |
+| Shop | Existing Wix store/product pages from staging | Supply an independent Wix storefront address and verify checkout |
+| Donations | Existing Wix donation page from staging; Stripe remains deferred | Supply an independent Wix donation address and preserve recurring donors |
+| Member account | Existing Wix login page from staging | Supply an independent member service and test login |
+| Domain and plans | Original site, DNS and paid plans preserved | Owner confirms service migration, mail records and required Wix plans |
 
-The stricter command below continues to report the unfinished services:
+See [WIX-INTEGRATION.md](WIX-INTEGRATION.md) for the completed setup and remaining
+owner-controlled migration steps. A production asset build can succeed while
+service migration is pending; it does not establish checkout or account readiness.
 
     npm run check:production
 
-It is a launch-readiness check, not the Cloudflare build command. Do not put it
-into the Pages build command while these action items are intentionally pending.
-
-For a Wix hosted signup: create a standalone form in Forms & Submissions, add an
-email field and mailing-list opt-in, save it, and copy its Share link. Check that
-the form adds a genuinely subscribed contact and that confirmation/unsubscribe
-work. Do not use this site's own /newsletter-sign-up URL as the provider URL.
+This strict readiness command still identifies missing independent production
+store/member destinations. Do not use it as the Cloudflare preview build command.
+The final all-features launch also requires a working hosted donation URL or a
+tested Stripe backend.
 
 ## 3. Environment variables
 
@@ -122,6 +123,7 @@ and configure the other hostname to redirect to it.
 | VITE_NEWSLETTER_ENDPOINT   | Alternative: same-origin API path such as /api/newsletter, only after implementing it |
 | VITE_SHOP_URL              | HTTPS URL of the real store                                                           |
 | VITE_MEMBER_LOGIN_URL      | HTTPS URL of the real authentication/member service                                   |
+| VITE_DONATION_URL | Independent HTTPS Wix donation service; Stripe flag stays false |
 | VITE_DONATION_ENDPOINT     | Same-origin checkout API path, only after implementing Stripe                         |
 
 Prefer the hosted signup URL initially. Leave VITE_NEWSLETTER_ENDPOINT unset
@@ -285,7 +287,7 @@ Reference: [Pages Git integration](https://developers.cloudflare.com/pages/get-s
 - Production pages have the intended canonical hostname and no accidental
   site-wide noindex header; search/account/archive pages may remain noindex.
 - No source directory, environment file, contact export or build log is exposed.
-- Unconnected newsletter, shop and member features are still action items.
+- Verify the connected Wix newsletter and staging service links; independent service URLs remain domain-cutover action items.
 - Stripe remains unavailable until its backend is finished.
 
 The build produces static HTML for known routes and a top-level 404.html.

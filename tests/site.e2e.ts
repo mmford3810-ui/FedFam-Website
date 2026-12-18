@@ -149,20 +149,19 @@ test("global search finds media, communities, and empty results", async ({
     page.getByRole("heading", { name: "No matches yet" }),
   ).toBeVisible();
 });
-test("newsletter never collects or reports a subscription while the provider is unconnected", async ({
+test("newsletter opens the verified Wix form without collecting addresses locally", async ({
   page,
 }) => {
   await page.goto("/newsletter-sign-up");
-  const form = page.locator("main form");
-  await expect(
-    form.getByRole("button", { name: "Subscribe", exact: true }),
-  ).toBeDisabled();
-  await expect(form.getByLabel("Email address")).toBeDisabled();
-  await expect(form).toContainText("temporarily unavailable");
-  await expect(
-    form.getByRole("link", { name: "Contact FedFam" }),
-  ).toHaveAttribute("href", "/contact");
-  await expect(form.getByRole("status")).toHaveCount(0);
+  for (const region of [page.locator("main"), page.locator("footer")]) {
+    await expect(
+      region.getByRole("link", { name: "Subscribe to the newsletter" }),
+    ).toHaveAttribute(
+      "href",
+      "https://jasoncoleman1241.wixforms.com/f/7539514722626831425",
+    );
+    await expect(region.locator("input[type=email]")).toHaveCount(0);
+  }
   expect(
     await page.evaluate(() => [
       localStorage.length,
@@ -172,23 +171,25 @@ test("newsletter never collects or reports a subscription while the provider is 
   ).toEqual([0, 0, ""]);
 });
 
-test("donations remain honestly unavailable while Stripe is deferred", async ({
+test("donations continue through the existing Wix campaign without collecting payment details", async ({
   page,
 }) => {
   await page.goto("/donate");
   await expect(
     page
       .locator("main")
-      .getByRole("button", { name: "Online donations unavailable" }),
-  ).toBeDisabled();
-  await expect(
-    page.getByRole("radio", { name: "Monthly", exact: true }),
-  ).toBeDisabled();
+      .getByRole("link", { name: "Continue to FedFam donations" }),
+  ).toHaveAttribute("href", "https://www.fedfam.org/donate");
   await expect(page.locator("main")).toContainText(
+    "existing Wix donation page",
+  );
+  await expect(page.locator("main")).not.toContainText(
     "Online donations are currently unavailable",
   );
   await expect(
-    page.locator("input[type=password],input[autocomplete=cc-number]"),
+    page.locator(
+      "main form, input[autocomplete=cc-number], input[type=password]",
+    ),
   ).toHaveCount(0);
 });
 
@@ -203,7 +204,7 @@ test("shop has no unverified prices, stock claims, or pretend checkout", async (
   await expect(
     page
       .locator(".product-card")
-      .getByRole("link", { name: "Ask about this item" }),
+      .getByRole("link", { name: "View in the shop" }),
   ).toHaveCount(2);
   await expect(page.locator("main")).not.toContainText("$12.00");
   await expect(page.locator("main")).not.toContainText("pending approval");
@@ -351,7 +352,7 @@ for (const width of [390, 1440])
       ).toEqual([]);
     }
   });
-test("mobile menu and unavailable donation controls pass automated accessibility checks", async ({
+test("mobile menu and hosted Wix donation link pass automated accessibility checks", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -367,8 +368,8 @@ test("mobile menu and unavailable donation controls pass automated accessibility
   await page.keyboard.press("Escape");
   await page.goto("/donate");
   await expect(
-    page.getByRole("radio", { name: "Other", exact: true }),
-  ).toBeDisabled();
+    page.getByRole("link", { name: "Continue to FedFam donations" }),
+  ).toBeVisible();
   expect(
     (
       await new AxeBuilder({ page })

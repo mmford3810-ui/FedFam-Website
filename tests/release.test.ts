@@ -94,3 +94,23 @@ it("still rejects insecure, looping, or secret-bearing production configuration"
     }),
   ).not.toEqual([]);
 });
+it("rejects hosted donation links that would lead back to the replacement", () => {
+  expect(
+    buildProblems({
+      ...configured,
+      VITE_DONATION_URL: "https://www.fedfam.org/donate",
+    }),
+  ).not.toEqual([]);
+  expect(
+    buildProblems({
+      ...configured,
+      VITE_DONATION_URL: "http://giving.fedfam.org/donate",
+    }),
+  ).not.toEqual([]);
+  expect(
+    buildProblems({
+      ...configured,
+      VITE_DONATION_URL: "https://giving.fedfam.org/donate",
+    }),
+  ).toEqual([]);
+});

@@ -1686,6 +1686,15 @@ select {
 .site-footer .newsletter-form {
   margin-top: 12px;
 }
+.site-footer .newsletter-form > .button {
+  background: var(--white);
+  border-color: var(--white);
+  color: var(--navy);
+  margin-block: 8px 12px;
+}
+.site-footer .newsletter-form .fine-print {
+  color: var(--footer-text);
+}
 .site-footer .signup-row {
   flex-direction: row;
   gap: 8px;

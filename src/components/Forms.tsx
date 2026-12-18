@@ -50,7 +50,7 @@ export function NewsletterForm({ compact = false }: { compact?: boolean }) {
           Subscribe to the newsletter
         </External>
         <p className="fine-print">
-          Choose your subscription preferences on the signup page.{" "}
+          Sign up through FedFam's Wix form, then confirm your email.{" "}
           <Link to="/privacy">Privacy notice</Link>
         </p>
       </div>
@@ -156,6 +156,25 @@ export function DonationForm() {
       setBusy(false);
     }
   }
+  if (site.donationUrl)
+    return (
+      <div className="donation-form panel">
+        <div className="form-title">
+          <h2>Your support for FedFam</h2>
+        </div>
+        <p>
+          Choose your amount and donation frequency on FedFam's existing Wix
+          donation page.
+        </p>
+        <External href={site.donationUrl} className="button primary full">
+          Continue to FedFam donations
+        </External>
+        <p className="fine-print">
+          Donation details and checkout are handled through FedFam's existing
+          Wix service.
+        </p>
+      </div>
+    );
   return (
     <form
       className="donation-form panel"

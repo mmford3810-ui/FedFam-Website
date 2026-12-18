@@ -3,7 +3,7 @@
 Current website: https://fedfam-website.mmford3810.workers.dev/
 Repository: https://github.com/mmford3810-ui/FedFam-Website
 Cloudflare Workers Builds deploys main to the existing fedfam-website service.
-This update does not activate store checkout, donations, or newsletter services.
+The Wix newsletter form is now connected. The Cloudflare staging site opens existing Wix store, donation, and member pages. See [WIX-INTEGRATION.md](WIX-INTEGRATION.md) for current status; the questions below remain a reference for the later domain/service migration.
 
 ## Store: gather from the client
 

@@ -1,8 +1,23 @@
 import { loadEnv } from "vite";
 import { pathToFileURL } from "node:url";
+import fs from "node:fs";
+const wix = JSON.parse(
+  fs.readFileSync(
+    new URL("../src/content/wix-services.json", import.meta.url),
+    "utf8",
+  ),
+);
 
 export function releaseEnvironment() {
-  return { ...loadEnv("production", process.cwd(), "VITE_"), ...process.env };
+  const env = {
+    ...loadEnv("production", process.cwd(), "VITE_"),
+    ...process.env,
+  };
+  return {
+    ...env,
+    VITE_NEWSLETTER_SIGNUP_URL:
+      env.VITE_NEWSLETTER_SIGNUP_URL || wix.newsletterSignupUrl,
+  };
 }
 function https(value) {
   try {
@@ -62,6 +77,18 @@ export function productionProblems(env) {
     problems.push(
       "Set VITE_DONATIONS_ENABLED explicitly to false (deferred) or true (connected).",
     );
+  if (env.VITE_DONATION_URL) {
+    const donation = https(env.VITE_DONATION_URL);
+    if (
+      !donation ||
+      (origin &&
+        donation.origin === origin.origin &&
+        donation.pathname.replace(/\/$/, "") === "/donate")
+    )
+      problems.push(
+        "Set VITE_DONATION_URL to a real HTTPS Wix donation service, not this website's donate page.",
+      );
+  }
   const unsafeKeys = Object.keys(env).filter(
     (key) =>
       key.startsWith("VITE_") &&
@@ -108,6 +135,7 @@ export function productionBuildProblems(env) {
     "VITE_NEWSLETTER_SIGNUP_URL",
     "VITE_SHOP_URL",
     "VITE_MEMBER_LOGIN_URL",
+    "VITE_DONATION_URL",
   ])
     if (env[key] && !https(env[key]))
       problems.push("Use a valid public HTTPS destination for " + key + ".");
@@ -122,7 +150,9 @@ export function productionBuildProblems(env) {
     problems.push("Connect the Stripe checkout API before enabling donations.");
   const strict = productionProblems(env);
   for (const problem of strict)
-    if (/must not point back|Remove secrets/.test(problem))
+    if (
+      /must not point back|Remove secrets|Set VITE_DONATION_URL/.test(problem)
+    )
       problems.push(problem);
   for (const [key, pathname] of [
     ["VITE_SHOP_URL", "/shop"],
