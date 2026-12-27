@@ -61,3 +61,7 @@ docs/github-pages-audit.json
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Local Stripe tooling credentials and private payment debugging artifacts
+.stripe/
+stripe-debug.log

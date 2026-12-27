@@ -2,14 +2,10 @@ import { describe, expect, it } from "vitest";
 import { legacyWixServices } from "../src/config/wix";
 
 describe("existing Wix service links during the website transition", () => {
-  it("keeps the existing Wix services reachable from an independent staging host", () => {
-    expect(
-      legacyWixServices("staging", "fedfam-website.mmford3810.workers.dev")
-        .shopUrl,
-    ).toBe("https://www.fedfam.org/shop");
-    expect(legacyWixServices("staging", "localhost").donationUrl).toBe(
-      "https://www.fedfam.org/donate",
-    );
+  it("keeps only the existing member link during the transition", () => {
+    expect(legacyWixServices("staging", "localhost")).toEqual({
+      memberLoginUrl: "https://www.fedfam.org/dashboard",
+    });
   });
   it.each([
     "fedfam.org",
@@ -23,10 +19,10 @@ describe("existing Wix service links during the website transition", () => {
       expect(legacyWixServices("staging", hostname)).toEqual({});
     },
   );
-  it("requires independently configured destinations for the production domain switch", () => {
+  it("preserves existing member access on independent production hosts", () => {
     expect(
       legacyWixServices("production", "fedfam-website.mmford3810.workers.dev"),
-    ).toEqual({});
-    expect(legacyWixServices("production", "localhost")).toEqual({});
+    ).toEqual({ memberLoginUrl: "https://www.fedfam.org/dashboard" });
+    expect(legacyWixServices("production", "www.fedfam.org")).toEqual({});
   });
 });

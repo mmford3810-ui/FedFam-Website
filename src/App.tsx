@@ -21,6 +21,15 @@ const GlobalSearch = lazy(() =>
   import("./pages/Directories").then((m) => ({ default: m.GlobalSearch })),
 );
 import * as Info from "./pages/Information";
+const Shop = lazy(() =>
+  import("./pages/Commerce").then((m) => ({ default: m.Shop })),
+);
+const CheckoutReturn = lazy(() =>
+  import("./pages/Commerce").then((m) => ({ default: m.CheckoutReturn })),
+);
+const AdminOrders = lazy(() =>
+  import("./pages/Commerce").then((m) => ({ default: m.AdminOrders })),
+);
 function RouteEffects() {
   const location = useLocation();
   const lastPath = useRef(location.pathname);
@@ -55,7 +64,13 @@ function RouteEffects() {
       ?.setAttribute(
         "content",
         site.environment === "production"
-          ? page && !["/search", "/dashboard"].includes(pathname)
+          ? page &&
+            ![
+              "/search",
+              "/dashboard",
+              "/admin/orders",
+              "/checkout/return",
+            ].includes(pathname)
             ? "index,follow"
             : "noindex,follow"
           : "noindex,nofollow",
@@ -122,10 +137,6 @@ function Application() {
               element={<Navigate replace to="/about#pillars" />}
             />
             <Route
-              path="/product-page/fedfam-wraparound-mugs-11-oz-white"
-              element={<Navigate replace to="/shop#mug" />}
-            />
-            <Route
               path="/product-page/fedfam-custom-lapel-pin"
               element={<Navigate replace to="/shop#pin" />}
             />
@@ -135,7 +146,9 @@ function Application() {
               element={<Info.NewsletterPage />}
             />
             <Route path="/donate" element={<Info.Donate />} />
-            <Route path="/shop" element={<Info.Shop />} />
+            <Route path="/shop" element={<Shop />} />
+            <Route path="/checkout/return" element={<CheckoutReturn />} />
+            <Route path="/admin/orders" element={<AdminOrders />} />
             <Route path="/contact" element={<Info.Contact />} />
             <Route path="/privacy" element={<Info.Privacy />} />
             <Route path="/accessibility" element={<Info.Accessibility />} />

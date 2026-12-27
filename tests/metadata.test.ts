@@ -56,6 +56,12 @@ it("production metadata is indexable, preserves archives and redirects, and excl
       "https://www.fedfam.org/privacy",
     );
     expect(await read("sitemap.xml")).not.toContain("/dashboard");
+    for (const route of ["admin/orders", "checkout/return"]) {
+      expect(await read(route + "/index.html")).toContain(
+        'content="noindex,follow"',
+      );
+      expect(await read("sitemap.xml")).not.toContain("/" + route);
+    }
     expect(await read("_redirects")).toContain("/copy-of-home / 301");
     expect(await read("_headers")).toContain(
       "frame-src 'self' https://www.facebook.com",

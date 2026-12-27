@@ -7,10 +7,9 @@ import {
   MissionCTA,
 } from "../components/UI";
 import { NewsletterForm, DonationForm } from "../components/Forms";
-import { integrations, site } from "../config/site";
+import { site } from "../config/site";
 import { pillars } from "../content/organization";
 import archives from "../content/archives.json";
-import { products } from "../content/products";
 import { playlists, listeningLinks } from "../content/media";
 import { PillarEssays, CommunityChannels } from "../components/Editorial";
 
@@ -583,78 +582,60 @@ export function Donate() {
               ))}
             </div>
             <Notice>
-              {site.donationUrl || integrations.donations
-                ? "Thank you for supporting FedFam. Contact us if you have a question about giving or an existing donation."
-                : "Online donations are currently unavailable. Please contact FedFam with questions about giving."}
+              Thank you for supporting FedFam. Contact us if you have a question
+              about giving or an existing donation.
             </Notice>
           </div>
           <DonationForm />
         </div>
-      </section>
-    </>
-  );
-}
-export function Shop() {
-  return (
-    <>
-      <PageIntro eyebrow="The FedFam shop" title="FedFam merchandise.">
-        <p>A little piece of your federal family, wherever life takes you.</p>
-      </PageIntro>
-      <section className="section">
-        <div className="container">
-          <div className="product-grid">
-            {products.map((product) => (
-              <article
-                className="product-card"
-                key={product.id}
-                id={product.id}
+        <div className="container giving-alternatives">
+          <p className="eyebrow">More ways to give</p>
+          <h2>Support FedFam your way.</h2>
+          <div className="giving-methods">
+            <article className="panel">
+              <h3>Venmo</h3>
+              <p>
+                Find FedFam at <strong>@Fed_Fam</strong>.
+              </p>
+              <External
+                className="button secondary"
+                href="https://venmo.com/u/Fed_Fam"
               >
-                <figure className="product-photo">
-                  <img
-                    src={product.image}
-                    alt={product.imageAlt}
-                    width={product.imageWidth}
-                    height={product.imageHeight}
-                    loading="lazy"
-                  />
-                </figure>
-                <div className="product-info">
-                  <p className="eyebrow">{product.detail}</p>
-                  <h2>{product.name}</h2>
-                  <p>{product.description}</p>
-                  {site.shopUrl ? (
-                    <External
-                      href={site.productUrls[product.id] || site.shopUrl}
-                      className="button secondary full"
-                    >
-                      View in the shop
-                    </External>
-                  ) : (
-                    <Link className="button secondary full" to="/contact">
-                      Ask about this item
-                    </Link>
-                  )}
-                </div>
-              </article>
-            ))}
-          </div>
-          <div className="social-panel">
-            <h2>Find your next FedFam favorite.</h2>
-            <p>
-              {site.shopUrl
-                ? "See current prices, availability, and delivery options in the official shop."
-                : "Contact FedFam for current merchandise availability."}
-            </p>
-            {site.shopUrl ? (
-              <External className="button primary" href={site.shopUrl}>
-                Visit the official shop
+                Give with Venmo
               </External>
-            ) : (
-              <Link className="text-link" to="/contact">
-                Get in touch
-              </Link>
-            )}
+            </article>
+            <article className="panel">
+              <h3>Zelle</h3>
+              <p>
+                Recipient: <strong>FEDFAM INC</strong>
+                <br />
+                Email: <strong>info@fedfam.org</strong>
+              </p>
+              <p className="fine-print">
+                Use these details in your bank's Zelle service, or open FedFam's
+                existing Zelle code.
+              </p>
+              <External
+                className="button secondary"
+                href="https://enroll.zellepay.com/qr-codes?data=eyJuYW1lIjoiRkVERkFNIElOQyIsInRva2VuIjoiaW5mb0BmZWRmYW0ub3JnIn0="
+              >
+                Open FedFam on Zelle
+              </External>
+            </article>
           </div>
+          <figure className="giving-art">
+            <img
+              src="/assets/images/fedfam-payment-methods.png"
+              alt="FedFam's existing Zelle and Venmo giving codes"
+              width="2938"
+              height="2463"
+              loading="lazy"
+            />
+            <figcaption className="fine-print">
+              Scan with your banking or Venmo app. Confirm the
+              recipient before sending.
+            </figcaption>
+          </figure>
         </div>
       </section>
     </>
@@ -723,12 +704,21 @@ export function Privacy() {
             confirmation email is required before your subscription becomes
             active. You can unsubscribe using the link in any newsletter.
           </p>
-          <h2>Payments, orders, and member accounts</h2>
+          <h2>Donations and merchandise orders</h2>
           <p>
-            Where available, payment, shopping, and member sign-in links open
-            the service responsible for that activity. Those services handle
-            payment or account information under their own privacy notices. This
-            website does not collect card details.
+            Stripe securely collects card details, receipt email, and payment
+            information. For pin orders, Stripe also collects your delivery
+            name, address, and phone number. FedFam stores order references,
+            payment status, customer contact and delivery information, and
+            fulfillment notes in a private Cloudflare database so its team can
+            fulfill orders and handle questions. This website never stores card
+            numbers. Order administration requires a server-verified sign-in.
+          </p>
+          <p>
+            Venmo and Zelle gifts are handled by those services and are separate
+            from this website's Stripe order records. T-shirt purchases and
+            fulfillment take place through TeePublic. Existing member sign-in
+            uses its linked provider.
           </p>
           <h2>Facebook and other external services</h2>
           <p>

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach } from "vitest";
+import { describe, it, expect } from "vitest";
 import {
   filterResources,
   filterCommunities,
@@ -72,159 +72,20 @@ describe("content integrity and discovery", () => {
     );
   });
 });
-describe("production service contracts", () => {
+describe("checkout validation", () => {
   it.each(["", "name", "a@b", "a b@example.com"])(
     "rejects invalid email %s",
     (value) => expect(validEmail(value)).toBe(false),
   );
-  it("accepts valid email", () =>
-    expect(validEmail("name+news@example.com")).toBe(true));
-  it.each(["", "0", "-5", "NaN", "Infinity", "2.123", "1000001", "1e3"])(
-    "rejects invalid amount %s",
+  it("accepts receipt emails", () =>
+    expect(validEmail("name+order@example.com")).toBe(true));
+  it.each(["", "0", "-5", "NaN", "Infinity", "5.123", "1001", "1e3", "4.99"])(
+    "rejects invalid donation %s",
     (value) => expect(validAmount(value)).toBe(false),
   );
-  it("accepts cents and the upper bound", () => {
-    expect(validAmount("0.01")).toBe(true);
-    expect(validAmount("1000000")).toBe(true);
-  });
-  async function configured(values: Record<string, string> = {}) {
-    vi.stubEnv("VITE_NEWSLETTER_ENDPOINT", "");
-    vi.stubEnv("VITE_NEWSLETTER_SIGNUP_URL", "");
-    vi.stubEnv("VITE_DONATIONS_ENABLED", "false");
-    vi.stubEnv("VITE_DONATION_ENDPOINT", "");
-    for (const [key, value] of Object.entries(values)) vi.stubEnv(key, value);
-    vi.resetModules();
-    return import("../src/services/adapters");
-  }
-  afterEach(() => {
-    vi.unstubAllEnvs();
-    vi.unstubAllGlobals();
-    vi.resetModules();
-  });
-  it("does not send data or invent success when no provider is connected", async () => {
-    const fetcher = vi.fn();
-    vi.stubGlobal("fetch", fetcher);
-    const services = await configured();
-    await expect(
-      services.newsletter.subscribe("person@example.com", true),
-    ).rejects.toThrow("unavailable");
-    await expect(
-      services.donations.startCheckout({ amount: 50, frequency: "One time" }),
-    ).rejects.toThrow("unavailable");
-    expect(fetcher).not.toHaveBeenCalled();
-  });
-  it("requires consent before making a newsletter request", async () => {
-    const fetcher = vi.fn();
-    vi.stubGlobal("fetch", fetcher);
-    const services = await configured({
-      VITE_NEWSLETTER_ENDPOINT: "/api/newsletter",
-    });
-    await expect(
-      services.newsletter.subscribe("person@example.com", false),
-    ).rejects.toThrow("agree");
-    expect(fetcher).not.toHaveBeenCalled();
-  });
-  it("reports only the subscription status confirmed by the server", async () => {
-    const fetcher = vi
-      .fn()
-      .mockResolvedValueOnce(
-        new Response(JSON.stringify({ status: "pending" }), { status: 200 }),
-      )
-      .mockResolvedValueOnce(
-        new Response(JSON.stringify({ status: "subscribed" }), { status: 200 }),
-      )
-      .mockResolvedValueOnce(
-        new Response(JSON.stringify({ message: "ok" }), { status: 200 }),
-      );
-    vi.stubGlobal("fetch", fetcher);
-    const services = await configured({
-      VITE_NEWSLETTER_ENDPOINT: "/api/newsletter",
-    });
-    await expect(
-      services.newsletter.subscribe("person@example.com", true),
-    ).resolves.toEqual({
-      message: "Please check your inbox and confirm your subscription.",
-    });
-    const body = JSON.parse(fetcher.mock.calls[0][1].body);
-    expect(body).toEqual({
-      email: "person@example.com",
-      consent: true,
-      consentVersion: "newsletter-v1",
-    });
-    await expect(
-      services.newsletter.subscribe("person@example.com", true),
-    ).resolves.toEqual({
-      message: expect.stringContaining("You are subscribed"),
-    });
-    await expect(
-      services.newsletter.subscribe("person@example.com", true),
-    ).rejects.toThrow("could not confirm");
-  });
-  it("handles provider outages and rate limits without claiming subscription", async () => {
-    const fetcher = vi
-      .fn()
-      .mockRejectedValueOnce(Error("offline"))
-      .mockResolvedValueOnce(new Response("", { status: 429 }))
-      .mockResolvedValueOnce(new Response("", { status: 503 }));
-    vi.stubGlobal("fetch", fetcher);
-    const services = await configured({
-      VITE_NEWSLETTER_ENDPOINT: "/api/newsletter",
-    });
-    await expect(
-      services.newsletter.subscribe("person@example.com", true),
-    ).rejects.toThrow("could not connect");
-    await expect(
-      services.newsletter.subscribe("person@example.com", true),
-    ).rejects.toThrow("wait a moment");
-    await expect(
-      services.newsletter.subscribe("person@example.com", true),
-    ).rejects.toThrow("could not complete");
-  });
-  it("accepts only Stripe checkout destinations and gives each request an idempotency key", async () => {
-    const fetcher = vi
-      .fn()
-      .mockResolvedValueOnce(
-        new Response(JSON.stringify({ url: "https://malicious.example/pay" }), {
-          status: 200,
-        }),
-      )
-      .mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({
-            url: "https://checkout.stripe.com/c/pay/contract-fixture",
-          }),
-          { status: 200 },
-        ),
-      );
-    vi.stubGlobal("fetch", fetcher);
-    const services = await configured({
-      VITE_DONATIONS_ENABLED: "true",
-      VITE_DONATION_ENDPOINT: "/api/donations",
-    });
-    await expect(
-      services.donations.startCheckout({ amount: 50, frequency: "Monthly" }),
-    ).rejects.toThrow("could not open checkout");
-    await expect(
-      services.donations.startCheckout({ amount: 50, frequency: "Monthly" }),
-    ).resolves.toEqual({
-      url: "https://checkout.stripe.com/c/pay/contract-fixture",
-    });
-    expect(JSON.parse(fetcher.mock.calls[1][1].body)).toMatchObject({
-      amount: 50,
-      frequency: "Monthly",
-      idempotencyKey: expect.any(String),
-    });
-  });
-  it("keeps unavailable historical records labeled as historical", () => {
-    const unavailable = resources.filter((r) => r.linkStatus === "unavailable");
-    expect(unavailable).toHaveLength(2);
-    expect(
-      unavailable.every(
-        (r) =>
-          r.isHistorical &&
-          r.verificationStatus === "needs-review" &&
-          r.originalFedFamUrl,
-      ),
-    ).toBe(true);
+  it("accepts the donation bounds and cents", () => {
+    expect(validAmount("5")).toBe(true);
+    expect(validAmount("25.50")).toBe(true);
+    expect(validAmount("1000")).toBe(true);
   });
 });

@@ -45,7 +45,7 @@ export function scanText(text, file) {
   return findings;
 }
 const textExtensions =
-  /\.(?:[cm]?js|[jt]sx?|json|ya?ml|toml|md|txt|html|css|xml|svg|sh|ps1|cmd|bat|ini|cfg|conf|env|pem|key|sql)$/i;
+  /\.(?:[cm]?js|[jt]sx?|jsonc?|ya?ml|toml|md|txt|html|css|xml|svg|sh|ps1|cmd|bat|ini|cfg|conf|env|pem|key|sql)$/i;
 function isText(file) {
   return (
     textExtensions.test(file) ||

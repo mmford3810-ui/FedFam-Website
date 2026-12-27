@@ -4,6 +4,34 @@ import { pages } from "../src/content/pages";
 import archives from "../src/content/archives.json" with { type: "json" };
 import resourceData from "../src/content/resources.json" with { type: "json" };
 test.beforeEach(async ({ page }) => {
+  await page.route("**/api/catalog", (route) =>
+    route.fulfill({
+      json: {
+        product: {
+          id: "pin",
+          name: "FedFam Custom Lapel Pin",
+          price_cents: 1200,
+          currency: "usd",
+          stock: 100,
+          shipping_cents: 0,
+        },
+        checkoutReady: true,
+        newsletterReady: true,
+      },
+    }),
+  );
+  await page.route("**/api/admin/session", (route) =>
+    route.fulfill({
+      status: 401,
+      json: { message: "Sign in to view the order dashboard." },
+    }),
+  );
+  await page.route("**/api/newsletter-form", (route) =>
+    route.fulfill({
+      contentType: "text/html",
+      body: "<!doctype html><html lang='en'><head><title>FedFam newsletter signup fixture</title></head><body><main><h1>FedFam newsletter signup</h1><form><label>Email <input type='email' name='email'></label><button>Subscribe</button></form></main></body></html>",
+    }),
+  );
   // Keep site regression checks independent of third-party network availability.
   await page.route("https://www.facebook.com/plugins/page.php?*", (route) =>
     route.fulfill({
@@ -27,7 +55,9 @@ test("homepage presents mission, pillars, and honest facts", async ({
   await expect(page.locator("main")).not.toContainText("60,000");
   await expect(page.locator("meta[name=robots]")).toHaveAttribute(
     "content",
-    "noindex,nofollow",
+    process.env.TEST_STAGING === "true"
+      ? "noindex,nofollow"
+      : "index,follow",
   );
 });
 test("desktop dropdowns navigate and close with Escape", async ({ page }) => {
@@ -149,19 +179,30 @@ test("global search finds media, communities, and empty results", async ({
     page.getByRole("heading", { name: "No matches yet" }),
   ).toBeVisible();
 });
-test("newsletter opens the verified Wix form without collecting addresses locally", async ({
+test("newsletter stays on the branded signup page with the existing Wix form embedded", async ({
   page,
 }) => {
   await page.goto("/newsletter-sign-up");
-  for (const region of [page.locator("main"), page.locator("footer")]) {
-    await expect(
-      region.getByRole("link", { name: "Subscribe to the newsletter" }),
-    ).toHaveAttribute(
-      "href",
-      "https://jasoncoleman1241.wixforms.com/f/7539514722626831425",
-    );
-    await expect(region.locator("input[type=email]")).toHaveCount(0);
-  }
+  await expect(page.locator("main iframe")).toHaveAttribute(
+    "src",
+    "/api/newsletter-form",
+  );
+  await expect(
+    page
+      .frameLocator('iframe[title="FedFam newsletter signup"]')
+      .getByRole("heading", { name: "FedFam newsletter signup" }),
+  ).toBeVisible();
+  await expect(
+    page
+      .locator("footer")
+      .getByRole("link", { name: "Subscribe to the newsletter" }),
+  ).toHaveAttribute("href", "/newsletter-sign-up");
+  for (const selector of ["a[href]", "iframe[src]"])
+    expect(
+      await page
+        .locator(selector)
+        .evaluateAll((nodes) => nodes.map((node) => node.outerHTML).join("")),
+    ).not.toMatch(/jcoleman|jasoncoleman/i);
   expect(
     await page.evaluate(() => [
       localStorage.length,
@@ -170,46 +211,38 @@ test("newsletter opens the verified Wix form without collecting addresses locall
     ]),
   ).toEqual([0, 0, ""]);
 });
-
-test("donations continue through the existing Wix campaign without collecting payment details", async ({
+test("donations use native Stripe checkout alongside verified Venmo and Zelle details", async ({
   page,
 }) => {
   await page.goto("/donate");
   await expect(
-    page
-      .locator("main")
-      .getByRole("link", { name: "Continue to FedFam donations" }),
-  ).toHaveAttribute("href", "https://www.fedfam.org/donate");
-  await expect(page.locator("main")).toContainText(
-    "existing Wix donation page",
-  );
-  await expect(page.locator("main")).not.toContainText(
-    "Online donations are currently unavailable",
-  );
+    page.getByRole("button", { name: "Continue to secure checkout" }),
+  ).toBeEnabled();
   await expect(
-    page.locator(
-      "main form, input[autocomplete=cc-number], input[type=password]",
-    ),
+    page.getByRole("link", { name: "Give with Venmo" }),
+  ).toHaveAttribute("href", "https://venmo.com/u/Fed_Fam");
+  await expect(page.locator("main")).toContainText("FEDFAM INC");
+  await expect(page.locator("main")).toContainText("info@fedfam.org");
+  await expect(
+    page.locator('main a[href="https://www.fedfam.org/donate"]'),
   ).toHaveCount(0);
+  await expect(page.locator('input[autocomplete="cc-number"]')).toHaveCount(0);
 });
-
-test("shop has no unverified prices, stock claims, or pretend checkout", async ({
+test("shop offers the verified pin and separate TeePublic fulfillment", async ({
   page,
 }) => {
   await page.goto("/shop");
-  await expect(page.locator(".product-card")).toHaveCount(2);
+  await expect(page.locator(".pin-store")).toHaveCount(1);
+  await expect(page.locator("main")).toContainText("$12.00");
+  await expect(page.locator("main")).toContainText("100 currently available");
   await expect(
-    page.getByRole("heading", { name: "FedFam Wraparound Mugs" }),
-  ).toBeVisible();
+    page.getByRole("button", { name: "Order securely with Stripe" }),
+  ).toBeEnabled();
   await expect(
-    page
-      .locator(".product-card")
-      .getByRole("link", { name: "View in the shop" }),
-  ).toHaveCount(2);
-  await expect(page.locator("main")).not.toContainText("$12.00");
-  await expect(page.locator("main")).not.toContainText("pending approval");
+    page.getByRole("link", { name: "Shop T-shirts on TeePublic" }),
+  ).toHaveAttribute("href", "https://www.teepublic.com/user/fedfam");
+  await expect(page.locator("main")).not.toContainText(/mug/i);
 });
-
 test("all public routes are free of development and review copy", async ({
   page,
 }) => {
@@ -352,7 +385,7 @@ for (const width of [390, 1440])
       ).toEqual([]);
     }
   });
-test("mobile menu and hosted Wix donation link pass automated accessibility checks", async ({
+test("mobile menu and native Stripe donation form pass automated accessibility checks", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -368,7 +401,7 @@ test("mobile menu and hosted Wix donation link pass automated accessibility chec
   await page.keyboard.press("Escape");
   await page.goto("/donate");
   await expect(
-    page.getByRole("link", { name: "Continue to FedFam donations" }),
+    page.getByRole("button", { name: "Continue to secure checkout" }),
   ).toBeVisible();
   expect(
     (
@@ -403,7 +436,6 @@ test("semantic legacy aliases lead to the right subjects and products", async ({
     ["/copy-of-resources", "/resources?category=Health+and+Wellness"],
     ["/copy-of-connections", "/about#pillars"],
     ["/product-page/fedfam-custom-lapel-pin", "/shop#pin"],
-    ["/product-page/fedfam-wraparound-mugs-11-oz-white", "/shop#mug"],
   ]) {
     await page.goto(source);
     await expect(page).toHaveURL(destination);

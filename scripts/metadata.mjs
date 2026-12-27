@@ -86,8 +86,9 @@ for (const page of [
   })),
 ]) {
   const indexable =
-    !["/search", "/dashboard"].includes(page.path) &&
-    !archives.some((archive) => archive.path === page.path);
+    !["/search", "/dashboard", "/admin/orders", "/checkout/return"].includes(
+      page.path,
+    ) && !archives.some((archive) => archive.path === page.path);
   const directory = page.path === "/" ? "dist" : "dist" + page.path;
   fs.mkdirSync(directory, { recursive: true });
   fs.writeFileSync(directory + "/index.html", routeHtml(page, indexable));
@@ -106,7 +107,7 @@ fs.writeFileSync(
 fs.writeFileSync(
   "dist/robots.txt",
   production
-    ? "User-agent: *\nAllow: /\nDisallow: /search\nDisallow: /dashboard\nSitemap: " +
+    ? "User-agent: *\nAllow: /\nDisallow: /search\nDisallow: /dashboard\nDisallow: /admin/\nDisallow: /checkout/\nDisallow: /api/\nSitemap: " +
         origin +
         "/sitemap.xml\n"
     : "User-agent: *\nDisallow: /\n",
@@ -116,7 +117,15 @@ fs.writeFileSync(
   '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
     (production
       ? pages
-          .filter((page) => !["/search", "/dashboard"].includes(page.path))
+          .filter(
+            (page) =>
+              ![
+                "/search",
+                "/dashboard",
+                "/admin/orders",
+                "/checkout/return",
+              ].includes(page.path),
+          )
           .map(
             (page) =>
               "<url><loc>" + origin + escape(page.path) + "</loc></url>",
@@ -129,7 +138,7 @@ fs.writeFileSync(
   "dist/_headers",
   "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n" +
     "  X-Frame-Options: DENY\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n" +
-    "  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'self' https://www.facebook.com; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'\n" +
+    "  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'self' https://www.facebook.com https://*.wixforms.com; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'\n" +
     (production ? "" : "  X-Robots-Tag: noindex, nofollow\n"),
 );
 const redirects = [
@@ -138,7 +147,6 @@ const redirects = [
   ["/copy-of-resources", "/resources?category=Health+and+Wellness"],
   ["/copy-of-outreach", "/resources"],
   ["/copy-of-connections", "/about#pillars"],
-  ["/product-page/fedfam-wraparound-mugs-11-oz-white", "/shop#mug"],
   ["/product-page/fedfam-custom-lapel-pin", "/shop#pin"],
 ];
 fs.writeFileSync(

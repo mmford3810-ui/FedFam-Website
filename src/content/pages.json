@@ -31,12 +31,12 @@
   },
   {
     "path": "/stategroups",
-    "title": "State \u0026 regional communities",
+    "title": "State & regional communities",
     "description": "Find your local federal family in the FedFam regional directory."
   },
   {
     "path": "/news",
-    "title": "News \u0026 media",
+    "title": "News & media",
     "description": "Explore the FedFam newsletter, Substack, and FedUpward Podcast."
   },
   {
@@ -52,7 +52,7 @@
   {
     "path": "/shop",
     "title": "The FedFam shop",
-    "description": "Explore FedFam mugs and lapel pins, and find the official merchandise shop."
+    "description": "Shop the FedFam lapel pin and explore FedFam T-shirts on TeePublic."
   },
   {
     "path": "/donate",
@@ -88,5 +88,15 @@
     "path": "/fedfam-music",
     "title": "Community playlists",
     "description": "Listen to community playlists on Spotify."
+  },
+  {
+    "path": "/checkout/return",
+    "title": "Your checkout",
+    "description": "Confirm the status of your FedFam checkout."
+  },
+  {
+    "path": "/admin/orders",
+    "title": "Order administration",
+    "description": "Private FedFam order and inventory administration."
   }
 ]

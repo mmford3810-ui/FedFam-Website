@@ -1,7 +1,5 @@
 import identity from "../content/identity.json";
-import wix from "../content/wix-services.json";
 import { legacyWixServices } from "./wix";
-
 function httpsUrl(value: string | undefined) {
   if (!value) return "";
   try {
@@ -13,36 +11,22 @@ function httpsUrl(value: string | undefined) {
     return "";
   }
 }
-function apiPath(value: string | undefined) {
-  return value && /^\/api\/[a-zA-Z0-9/_-]+$/.test(value) ? value : "";
-}
 const environment =
   import.meta.env.VITE_DEPLOY_ENV === "production" ? "production" : "staging";
 const legacy = legacyWixServices(
   environment,
   typeof window === "undefined" ? "" : window.location.hostname,
 );
-const productUrls: Partial<Record<"mug" | "pin", string>> = import.meta.env
-  .VITE_SHOP_URL
-  ? {}
-  : legacy.productUrls || {};
 export const site = {
   ...identity,
   environment,
   origin:
     httpsUrl(import.meta.env.VITE_PUBLIC_ORIGIN) ||
     new URL(identity.website).origin,
-  newsletterEndpoint: apiPath(import.meta.env.VITE_NEWSLETTER_ENDPOINT),
-  newsletterSignupUrl: httpsUrl(
-    import.meta.env.VITE_NEWSLETTER_SIGNUP_URL || wix.newsletterSignupUrl,
-  ),
-  donationEndpoint: apiPath(import.meta.env.VITE_DONATION_ENDPOINT),
+  newsletterEndpoint: "",
+  newsletterSignupUrl: "/newsletter-sign-up",
+  donationEndpoint: "/api/donations",
   checkoutOrigins: ["https://checkout.stripe.com"],
-  shopUrl: httpsUrl(import.meta.env.VITE_SHOP_URL || legacy.shopUrl),
-  productUrls,
-  donationUrl: httpsUrl(
-    import.meta.env.VITE_DONATION_URL || legacy.donationUrl,
-  ),
   memberLoginUrl: httpsUrl(
     import.meta.env.VITE_MEMBER_LOGIN_URL || legacy.memberLoginUrl,
   ),
@@ -61,11 +45,9 @@ export const site = {
   },
 };
 export const integrations = {
-  newsletter: Boolean(site.newsletterEndpoint || site.newsletterSignupUrl),
-  donations:
-    import.meta.env.VITE_DONATIONS_ENABLED === "true" &&
-    Boolean(site.donationEndpoint),
-  commerce: Boolean(site.shopUrl),
+  newsletter: true,
+  donations: true,
+  commerce: true,
   membership: Boolean(site.memberLoginUrl),
   analytics: false,
 };

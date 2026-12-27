@@ -1,201 +1,119 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { CheckCircle2 } from "lucide-react";
-import {
-  donations,
-  newsletter,
-  validAmount,
-  validEmail,
-  type DonationSelection,
-} from "../services/adapters";
-import { integrations, site } from "../config/site";
-import { External } from "./UI";
-
+import { api, checkoutUrl, money, useCatalog } from "../services/commerce";
+import { validEmail } from "../services/adapters";
 export function NewsletterForm({ compact = false }: { compact?: boolean }) {
-  const [email, setEmail] = useState("");
-  const [consent, setConsent] = useState(false);
-  const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
-  const [busy, setBusy] = useState(false);
-  const id = compact ? "footer" : "newsletter";
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    if (busy) return;
-    setMessage("");
-    if (!validEmail(email.trim())) {
-      setError("Enter a valid email address, such as name@example.com.");
-      return;
-    }
-    if (!consent) {
-      setError("Please agree to receive the newsletter.");
-      return;
-    }
-    setBusy(true);
-    try {
-      const result = await newsletter.subscribe(email.trim(), consent);
-      setMessage(result.message);
-      setEmail("");
-      setConsent(false);
-      setError("");
-    } catch (error) {
-      setError((error as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
-  if (!site.newsletterEndpoint && site.newsletterSignupUrl)
+  if (compact)
     return (
       <div className="newsletter-form">
-        <External href={site.newsletterSignupUrl} className="button primary">
+        <Link to="/newsletter-sign-up" className="button primary">
           Subscribe to the newsletter
-        </External>
+        </Link>
         <p className="fine-print">
-          Sign up through FedFam's Wix form, then confirm your email.{" "}
+          Community updates from FedFam. Confirm your email after signing up.{" "}
           <Link to="/privacy">Privacy notice</Link>
         </p>
       </div>
     );
+  return <EmbeddedNewsletterForm />;
+}
+function EmbeddedNewsletterForm() {
+  const { catalog, error } = useCatalog();
   return (
-    <form
-      className={"newsletter-form" + (compact ? " compact" : "")}
-      onSubmit={submit}
-      noValidate
-      aria-busy={busy}
-    >
-      <p className="form-note">
-        {integrations.newsletter ? (
-          "Community updates, straight to your inbox."
-        ) : (
-          <>
-            Newsletter signup is temporarily unavailable.{" "}
-            <Link to="/contact">Contact FedFam</Link> for help.
-          </>
-        )}
+    <div className="newsletter-form">
+      {catalog?.newsletterReady ? (
+        <iframe
+          className="newsletter-embed"
+          title="FedFam newsletter signup"
+          src="/api/newsletter-form"
+          loading="lazy"
+          referrerPolicy="strict-origin-when-cross-origin"
+          sandbox="allow-forms allow-scripts allow-same-origin allow-popups"
+        />
+      ) : (
+        <p role="status">
+          {error ||
+            (catalog
+              ? "Newsletter signup is temporarily unavailable. Please contact FedFam."
+              : "Loading the FedFam signup form…")}
+        </p>
+      )}
+      <p className="fine-print">
+        Your signup is handled by Wix for FedFam. Confirm your email to finish
+        subscribing. <Link to="/privacy">Privacy notice</Link>
       </p>
-      <label htmlFor={id + "-email"}>Email address</label>
-      <div className="signup-row">
-        <input
-          id={id + "-email"}
-          type="email"
-          autoComplete="email"
-          value={email}
-          disabled={!site.newsletterEndpoint || busy}
-          placeholder="you@example.com"
-          onChange={(event) => {
-            setEmail(event.target.value);
-            setError("");
-            setMessage("");
-          }}
-          aria-invalid={!!error}
-          aria-describedby={error ? id + "-error" : undefined}
-        />
-        <button
-          className="button primary"
-          disabled={!site.newsletterEndpoint || busy}
-          type="submit"
-        >
-          {busy ? "Subscribing…" : "Subscribe"}
-        </button>
-      </div>
-      <label className="checkbox-label">
-        <input
-          type="checkbox"
-          checked={consent}
-          disabled={!site.newsletterEndpoint || busy}
-          onChange={(event) => setConsent(event.target.checked)}
-        />
-        <span>
-          I agree to receive the FedFam newsletter and can unsubscribe at any
-          time. <Link to="/privacy">Privacy notice</Link>
-        </span>
-      </label>
-      {error && (
-        <p className="form-error" id={id + "-error"} role="alert">
-          {error}
-        </p>
-      )}
-      {message && (
-        <p className="form-success" role="status">
-          <CheckCircle2 size={20} aria-hidden="true" />
-          {message}
-        </p>
-      )}
-    </form>
+    </div>
   );
 }
-
 export function DonationForm() {
-  const [frequency, setFrequency] =
-    useState<DonationSelection["frequency"]>("One time");
-  const [amount, setAmount] = useState("50");
-  const [custom, setCustom] = useState("");
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
+  const { catalog, error: availabilityError } = useCatalog();
+  const [frequency, setFrequency] = useState<"One time" | "Monthly" | "Yearly">(
+    "One time",
+  );
+  const [amount, setAmount] = useState("50"),
+    [custom, setCustom] = useState(""),
+    [email, setEmail] = useState("");
+  const [error, setError] = useState(""),
+    [busy, setBusy] = useState(false);
+  const requestKey = useRef("");
   const chosen = amount === "Other" ? custom : amount;
-  function reset() {
+  const ready = Boolean(catalog?.checkoutReady);
+  function changed() {
     setError("");
+    requestKey.current = "";
   }
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (busy || !integrations.donations) return;
-    if (!validAmount(chosen)) {
+    if (busy || !ready) return;
+    if (
+      !/^\d+(?:\.\d{1,2})?$/.test(chosen) ||
+      Number(chosen) < 5 ||
+      Number(chosen) > 1000
+    ) {
       setError(
-        "Enter an amount from $0.01 to $1,000,000 with no more than two decimal places.",
+        "Choose an amount from $5 to $1,000, with no more than two decimal places.",
       );
       return;
     }
+    if (!validEmail(email.trim())) {
+      setError("Enter a valid email address for your receipt.");
+      return;
+    }
     setBusy(true);
+    setError("");
+    requestKey.current ||= crypto.randomUUID();
     try {
-      const checkout = await donations.startCheckout({
-        amount: Number(chosen),
-        frequency,
+      const result = await api<{ url: string }>("/api/donations", {
+        method: "POST",
+        body: JSON.stringify({
+          amount: chosen,
+          frequency,
+          email: email.trim(),
+          idempotencyKey: requestKey.current,
+        }),
       });
-      window.location.assign(checkout.url);
-    } catch (error) {
-      setError((error as Error).message);
+      window.location.assign(checkoutUrl(result.url));
+    } catch (cause) {
+      setError(
+        cause instanceof Error ? cause.message : "We could not open checkout.",
+      );
       setBusy(false);
     }
   }
-  if (site.donationUrl)
-    return (
-      <div className="donation-form panel">
-        <div className="form-title">
-          <h2>Your support for FedFam</h2>
-        </div>
-        <p>
-          Choose your amount and donation frequency on FedFam's existing Wix
-          donation page.
-        </p>
-        <External href={site.donationUrl} className="button primary full">
-          Continue to FedFam donations
-        </External>
-        <p className="fine-print">
-          Donation details and checkout are handled through FedFam's existing
-          Wix service.
-        </p>
-      </div>
-    );
   return (
-    <form
-      className="donation-form panel"
-      onSubmit={submit}
-      noValidate
-      aria-busy={busy}
-    >
+    <form className="donation-form panel" onSubmit={submit} aria-busy={busy}>
       <div className="form-title">
         <h2>Your support for FedFam</h2>
       </div>
-      <p className="form-note">
-        {integrations.donations ? (
-          "Choose your gift, then continue to secure checkout."
-        ) : (
-          <>
-            Online donations are currently unavailable.{" "}
-            <Link to="/contact">Contact FedFam</Link> with any questions.
-          </>
-        )}
+      <p className="form-note" role="status">
+        {ready
+          ? "Choose your gift, then continue to secure checkout."
+          : availabilityError ||
+            (catalog
+              ? "Stripe donations are being connected. You can give through Venmo or Zelle below."
+              : "Checking donation availability…")}
       </p>
-      <fieldset disabled={!integrations.donations || busy}>
+      <fieldset disabled={!ready || busy}>
         <legend>Donation frequency</legend>
         <div className="choice-grid frequency">
           {(["One time", "Monthly", "Yearly"] as const).map((value) => (
@@ -210,7 +128,7 @@ export function DonationForm() {
                 checked={frequency === value}
                 onChange={() => {
                   setFrequency(value);
-                  reset();
+                  changed();
                 }}
               />
               {value}
@@ -218,7 +136,7 @@ export function DonationForm() {
           ))}
         </div>
       </fieldset>
-      <fieldset disabled={!integrations.donations || busy}>
+      <fieldset disabled={!ready || busy}>
         <legend>Choose an amount</legend>
         <div className="choice-grid amounts">
           {["50", "100", "200", "1000", "Other"].map((value) => (
@@ -230,10 +148,12 @@ export function DonationForm() {
                 checked={amount === value}
                 onChange={() => {
                   setAmount(value);
-                  reset();
+                  changed();
                 }}
               />
-              {value === "Other" ? value : "$" + Number(value).toLocaleString()}
+              {value === "Other"
+                ? "Other"
+                : "$" + Number(value).toLocaleString()}
             </label>
           ))}
         </div>
@@ -244,27 +164,36 @@ export function DonationForm() {
           <input
             id="custom-amount"
             inputMode="decimal"
+            required
             value={custom}
-            disabled={!integrations.donations || busy}
+            disabled={!ready || busy}
             onChange={(event) => {
               setCustom(event.target.value);
-              reset();
+              changed();
             }}
-            aria-invalid={!!error}
-            aria-describedby={error ? "donation-error" : undefined}
-            placeholder="Enter an amount"
+            placeholder="From $5 to $1,000"
           />
         </div>
       )}
-      <div className="donation-summary" aria-live="polite">
+      <label htmlFor="donation-email">Email for your receipt</label>
+      <input
+        id="donation-email"
+        type="email"
+        autoComplete="email"
+        required
+        maxLength={254}
+        value={email}
+        disabled={!ready || busy}
+        onChange={(event) => {
+          setEmail(event.target.value);
+          changed();
+        }}
+      />
+      <div className="donation-summary">
         <span>Your donation</span>
         <strong>
-          {validAmount(chosen)
-            ? "$" +
-              Number(chosen).toLocaleString("en-US", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })
+          {Number(chosen) > 0
+            ? money(Math.round(Number(chosen) * 100))
             : "Choose an amount"}{" "}
           <small>{frequency.toLowerCase()}</small>
         </strong>
@@ -272,21 +201,20 @@ export function DonationForm() {
       <button
         type="submit"
         className="button primary full"
-        disabled={!integrations.donations || busy}
+        disabled={!ready || busy}
       >
         {busy
           ? "Opening checkout…"
-          : integrations.donations
+          : ready
             ? "Continue to secure checkout"
-            : "Online donations unavailable"}
+            : "Stripe checkout unavailable"}
       </button>
-      <p className="fine-print lock-note">
-        {integrations.donations
-          ? "Payment details are entered securely on Stripe."
-          : "We appreciate your support for the federal family."}
+      <p className="fine-print">
+        Payment details are entered securely on Stripe. Recurring gifts continue
+        until cancelled; contact FedFam to manage your gift.
       </p>
       {error && (
-        <p role="alert" className="form-error" id="donation-error">
+        <p role="alert" className="form-error">
           {error}
         </p>
       )}

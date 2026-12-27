@@ -1,9 +1,9 @@
 import wix from "../content/wix-services.json";
 
-// Original-site links work while reviewing on a separate hostname.
-// Production needs dedicated Wix service addresses before the domain moves.
+// Keep existing member access from an independent hostname.
+// The primary-domain cutover needs a separate member service to avoid loops.
 export function legacyWixServices(
-  environment: string,
+  _environment: string,
   hostname: string,
 ): Partial<typeof wix.previewServices> {
   const normalized = hostname
@@ -14,7 +14,6 @@ export function legacyWixServices(
     /^www\./,
     "",
   );
-  if (environment !== "staging" || !hostname || normalized === original)
-    return {};
+  if (!hostname || normalized === original) return {};
   return wix.previewServices;
 }

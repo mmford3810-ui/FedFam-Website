@@ -60,7 +60,9 @@ export function filterCommunities(query: string, region: string) {
 }
 export const searchIndex = [
   ...pages
-    .filter((p) => p.path !== "/search")
+    .filter(
+      (p) => !["/search", "/admin/orders", "/checkout/return"].includes(p.path),
+    )
     .map((p) => ({
       title: p.title,
       description: p.description,
