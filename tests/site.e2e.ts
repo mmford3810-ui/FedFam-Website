@@ -55,9 +55,7 @@ test("homepage presents mission, pillars, and honest facts", async ({
   await expect(page.locator("main")).not.toContainText("60,000");
   await expect(page.locator("meta[name=robots]")).toHaveAttribute(
     "content",
-    process.env.TEST_STAGING === "true"
-      ? "noindex,nofollow"
-      : "index,follow",
+    process.env.TEST_STAGING === "true" ? "noindex,nofollow" : "index,follow",
   );
 });
 test("desktop dropdowns navigate and close with Escape", async ({ page }) => {
@@ -182,7 +180,11 @@ test("global search finds media, communities, and empty results", async ({
 test("newsletter stays on the branded signup page with the existing Wix form embedded", async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 375, height: 844 });
   await page.goto("/newsletter-sign-up");
+  expect(
+    (await page.locator("main iframe").boundingBox())!.width,
+  ).toBeGreaterThanOrEqual(330);
   await expect(page.locator("main iframe")).toHaveAttribute(
     "src",
     "/api/newsletter-form",

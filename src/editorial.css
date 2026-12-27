@@ -2876,3 +2876,11 @@ select {
     min-height: 600px;
   }
 }
+
+/* Keep the existing Wix form wide enough for its mobile inputs. */
+@media (max-width: 700px) {
+  .signup-panel .newsletter-embed {
+    width: calc(100% + 48px);
+    margin-left: -24px;
+  }
+}
