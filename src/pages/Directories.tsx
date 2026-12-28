@@ -245,9 +245,7 @@ export function StateGroups() {
             </button>
           </div>
           <p className="directory-note">
-            Destinations are preserved from FedFam’s public directory. Facebook
-            may require sign-in; group activity and access have not been
-            confirmed.
+            Connect with your local FedFam community on Facebook.
           </p>
           {results.length ? (
             <div className="community-grid">

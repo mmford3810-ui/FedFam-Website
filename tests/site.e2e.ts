@@ -236,7 +236,7 @@ test("shop offers the verified pin and separate TeePublic fulfillment", async ({
   await page.goto("/shop");
   await expect(page.locator(".pin-store")).toHaveCount(1);
   await expect(page.locator("main")).toContainText("$12.00");
-  await expect(page.locator("main")).toContainText("100 currently available");
+  await expect(page.locator("main")).toContainText("100 available");
   await expect(
     page.getByRole("button", { name: "Order securely with Stripe" }),
   ).toBeEnabled();
@@ -374,6 +374,7 @@ for (const width of [390, 1440])
   test(`WCAG automated checks for all primary pages at ${width}px`, async ({
     page,
   }) => {
+    test.setTimeout(90000); // This test scans every public route, rather than one page.
     await page.setViewportSize({ width, height: 1000 });
     for (const p of pages) {
       await page.goto(p.path);

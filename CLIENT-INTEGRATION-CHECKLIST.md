@@ -1,5 +1,7 @@
 # FedFam client handoff
 
+Start with PRODUCTION-HANDOFF.md and STRIPE-BRANDING.md for the latest finishing review.
+
 ## Website and commerce
 
 - Review https://fedfam-website.mmford3810.workers.dev/.
@@ -7,7 +9,8 @@
   shipping remain correct.
 - Confirm initial stock 100; use /admin/orders for future available-stock changes.
 - Complete the secure Stripe setup in COMMERCE-OPERATIONS.md if not already done.
-- Verify a sandbox payment, webhook, and order record before announcing checkout.
+- Verify a sandbox payment, webhook, receipt branding and complete delivery details before announcing checkout.
+- Set a unique strong dashboard password using scripts/rotate-admin-password.ps1 before handing over staff access.
 - Confirm fulfillment contact/process, returns, shipping restrictions if any, and
   applicable tax settings. Existing source information has been preserved.
 - Assign staff who will fulfill pin orders and respond to customer questions.
@@ -16,6 +19,7 @@
 
 ## Donations
 
+- Complete STRIPE-BRANDING.md so the public business name, receipts and statement descriptor identify the correct organization.
 - Verify Stripe one-time and recurring gifts, receipts, and subscription support.
 - Confirm Venmo @Fed_Fam and Zelle FEDFAM INC / info@fedfam.org.
 - Reconcile Venmo and Zelle separately from Stripe records.

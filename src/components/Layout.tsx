@@ -243,9 +243,7 @@ export function Footer() {
               Community news, useful resources, and updates from your federal
               family.
             </p>
-            <Link className="text-link" to="/newsletter-sign-up">
-              About the newsletter
-            </Link>
+
             <NewsletterForm compact />
           </div>
         </div>

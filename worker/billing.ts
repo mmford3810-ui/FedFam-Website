@@ -47,6 +47,17 @@ export async function createCheckout(
     mode: recurring ? "subscription" : "payment",
     client_reference_id: order.id,
     customer_email: email,
+    branding_settings: {
+      display_name: "FedFam",
+      background_color: "#f7f5f0",
+      button_color: "#142b45",
+      font_family: "inter",
+      border_style: "rounded",
+      logo: {
+        type: "url",
+        url: env.SITE_ORIGIN + "/assets/brand/fedfam-official.png",
+      },
+    },
     line_items: [
       {
         price_data: {
@@ -88,6 +99,7 @@ export async function createCheckout(
       allowed_countries: [...shippingCountries],
     };
     base.phone_number_collection = { enabled: true };
+    base.name_collection = { individual: { enabled: true, optional: false } };
     base.shipping_options = [
       {
         shipping_rate_data: {
@@ -128,8 +140,8 @@ export async function applySession(env: Env, session: Stripe.Checkout.Session) {
     (session as CompatibleSession).collected_information?.shipping_details ||
     (session as CompatibleSession).shipping_details;
   const details = session.customer_details;
-  if (order.kind === "pin" && !info?.address)
-    throw new HttpError(409, "Shipping details are missing from the order.");
+  // A verified payment stays paid even if contact details need staff follow-up.
+  // Fulfillment is separately blocked until all required contact fields are present.
   await database(env)
     .prepare(
       "UPDATE orders SET status='paid',reserved=0,stripe_session_id=?,payment_intent_id=?,subscription_id=?,customer_name=?,customer_email=?,customer_phone=?,shipping_json=?,paid_at=COALESCE(paid_at,?),updated_at=? WHERE id=? AND status IN ('awaiting_payment','paid')",
@@ -138,7 +150,7 @@ export async function applySession(env: Env, session: Stripe.Checkout.Session) {
       session.id,
       objectId(session.payment_intent),
       objectId(session.subscription),
-      info?.name || details?.name || null,
+      info?.name || details?.individual_name || details?.name || null,
       details?.email || session.customer_email || null,
       details?.phone || null,
       info?.address ? JSON.stringify(info.address) : null,

@@ -103,10 +103,6 @@ export default function FacebookGroupPreview() {
                   Join the national group
                 </External>
               </div>
-              <p className="facebook-group-note">
-                The feed shows posts from the FedFam Page. Group discussions
-                open on Facebook.
-              </p>
             </div>
           </aside>
           <div className="facebook-group-feed">
@@ -139,15 +135,14 @@ export default function FacebookGroupPreview() {
                   ? "Loading the Facebook feed…"
                   : phase === "timeout"
                     ? "Facebook is taking longer to respond. Try Refresh feed or open the Page directly."
-                    : "Scroll inside the feed to browse posts. Use Refresh feed to reload the timeline."}
+                    : "Latest from FedFam."}
               </p>
               <p>
-                Content is provided by Facebook. If the feed is blank or
-                unavailable,
+                Feed unavailable?
                 <External href={site.social.facebookPage} className="text-link">
                   open the Page on Facebook
                 </External>
-                . Facebook may ask you to sign in.
+                .
               </p>
             </div>
           </div>

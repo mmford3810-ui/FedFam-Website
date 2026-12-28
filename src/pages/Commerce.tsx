@@ -4,6 +4,7 @@ import { PageIntro, External } from "../components/UI";
 import { products } from "../content/products";
 import { api, checkoutUrl, money, useCatalog } from "../services/commerce";
 import { validEmail } from "../services/adapters";
+import { fulfillmentIssues } from "../../shared/fulfillment";
 
 export function Shop() {
   const pin = products[0],
@@ -83,8 +84,7 @@ export function Shop() {
                 {availabilityError ||
                   (product
                     ? product.stock > 0
-                      ? product.stock +
-                        " currently available. Availability is confirmed at checkout."
+                      ? product.stock + " available."
                       : "Currently out of stock."
                     : "Checking availability…")}
               </p>
@@ -143,14 +143,13 @@ export function Shop() {
                 </button>
                 {catalog && !catalog.checkoutReady && (
                   <p className="fine-print">
-                    Pin checkout is being connected. Please check back or{" "}
+                    Ordering is temporarily unavailable. Please try again or{" "}
                     <Link to="/contact">contact FedFam</Link>.
                   </p>
                 )}
                 <p className="fine-print">
-                  Enter your delivery name, address, and phone number at Stripe
-                  checkout.{" "}
-                  <Link to="/privacy">How we handle order information</Link>
+                  Secure checkout collects your name, phone number and delivery
+                  address.
                 </p>
                 {error && (
                   <p className="form-error" role="alert">
@@ -164,11 +163,7 @@ export function Shop() {
             <div>
               <p className="eyebrow">Wear your connection</p>
               <h2>FedFam T-shirts.</h2>
-              <p>
-                Explore FedFam designs on TeePublic. Choose your shirt, size,
-                and delivery options there; TeePublic handles checkout and
-                fulfillment separately from pin orders.
-              </p>
+              <p>Shop FedFam designs, sold and shipped by TeePublic.</p>
             </div>
             <External
               className="button secondary"
@@ -189,6 +184,7 @@ interface Confirmation {
   quantity: number;
   amount: number;
   frequency: string;
+  deliveryDetailsComplete?: boolean;
 }
 export function CheckoutReturn() {
   const [params] = useSearchParams(),
@@ -198,6 +194,8 @@ export function CheckoutReturn() {
     [error, setError] = useState(""),
     [attempt, setAttempt] = useState(0);
   useEffect(() => {
+    setData(null);
+    setError("");
     if (!session || cancelled) return;
     let active = true,
       timer: ReturnType<typeof setTimeout>,
@@ -242,16 +240,13 @@ export function CheckoutReturn() {
         <p>
           {cancelled
             ? "You returned without completing this checkout."
-            : "Payment status is confirmed directly with Stripe."}
+            : "Thank you for choosing FedFam."}
         </p>
       </PageIntro>
       <section className="section">
         <div className="container prose checkout-status">
           {cancelled ? (
-            <p>
-              A pin reservation is released when its checkout expires. Contact
-              FedFam if you have questions about a payment.
-            </p>
+            <p>You can return to the shop whenever you're ready.</p>
           ) : (
             <>
               {error ? (
@@ -282,7 +277,9 @@ export function CheckoutReturn() {
                   {data.status === "paid" && (
                     <p>
                       {data.kind === "pin"
-                        ? "Your order and delivery information have been recorded for FedFam to fulfill."
+                        ? data.deliveryDetailsComplete === false
+                          ? "Your payment is confirmed. Contact FedFam with your order reference to complete your delivery details."
+                          : "Your order is with the FedFam team."
                         : "Your gift has been recorded. Thank you for supporting the federal family."}
                     </p>
                   )}
@@ -411,6 +408,7 @@ function OrderRecord({
       setBusy(false);
     }
   }
+  const missingDetails = order.kind === "pin" ? fulfillmentIssues(order) : [];
   return (
     <article className="admin-order panel">
       <div className="admin-order-header">
@@ -433,6 +431,12 @@ function OrderRecord({
         </span>
       </div>
       <p className="fine-print">Reference: {order.id}</p>
+      {order.status === "paid" && missingDetails.length > 0 && (
+        <p className="form-error" role="status">
+          Delivery details need attention: {missingDetails.join(", ")}. Confirm
+          these with the customer before shipping.
+        </p>
+      )}
       <div className="admin-order-columns">
         <div>
           <h4>Customer & delivery</h4>
@@ -470,7 +474,9 @@ function OrderRecord({
             onChange={(event) => setFulfillment(event.target.value)}
           >
             <option value="unfulfilled">Unfulfilled</option>
-            <option value="fulfilled">Fulfilled</option>
+            <option value="fulfilled" disabled={missingDetails.length > 0}>
+              Fulfilled
+            </option>
           </select>
           <label htmlFor={order.id + "-tracking"}>Tracking reference</label>
           <input

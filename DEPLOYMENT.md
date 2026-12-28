@@ -161,6 +161,12 @@ uses wrangler.jsonc and includes the API backend.
 Checkout-return and admin pages are excluded from the sitemap and search
 indexing. API responses are private/no-store; no card details are stored.
 
+## Routing and handoff checks
+
+All 44 routes have generated HTML. Static Assets uses 404-page handling and drop-trailing-slash canonical URLs; unknown pages/assets now return HTTP 404 rather than a successful homepage response. API roots and unknown API routes return JSON 404. Existing legacy redirects remain intact.
+
+See PRODUCTION-HANDOFF.md and STRIPE-BRANDING.md for owner acceptance steps. No new migration or inventory reset is required for this finishing update.
+
 ## Domain cutover is separate
 
 This update does not change fedfam.org DNS, the original Wix website, account

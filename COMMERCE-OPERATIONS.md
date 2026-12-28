@@ -54,7 +54,8 @@ secrets in Cloudflare → fedfam-website → Settings → Variables and Secrets.
 - Shipping: free domestic and international shipping, matching existing setup.
 - Initial stock: 100, as requested. The dashboard changes the current count.
 - The customer supplies quantity and receipt email on FedFam.
-- Stripe collects card details, delivery name/address, and phone number.
+- Stripe requires an individual name and phone number and collects the delivery address alongside email.
+- All four fulfillment details are saved with a verified paid order. Missing details block marking it fulfilled; a real payment is still recorded as paid so the customer is not encouraged to pay twice.
 - The server calculates price and reserves stock atomically.
 - An order starts as awaiting_payment. Only a verified Stripe payment marks it
   paid. A return-page visit alone cannot do that.
@@ -104,10 +105,17 @@ stored in browser localStorage/sessionStorage or committed to GitHub. Keep
 exports private, restrict staff access, and rotate the shared password before
 handing administration to additional people.
 
-To rotate the password, use the Web Crypto passwordHash function in
-worker/security.ts to generate a new random salted PBKDF2 hash, then replace
-ADMIN_PASSWORD_HASH in Cloudflare. Clear admin_sessions in D1 to invalidate
-existing sessions. Never put a plaintext password in runtime build variables.
+Before handing over staff access, run this local hidden-prompt helper using Node 24 and your authorized Cloudflare login:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\scripts\rotate-admin-password.ps1"
+```
+
+It requires a new password of at least 16 characters, saves only a random salted hash as the Worker secret and revokes existing staff sessions. The helper was prepared/tested but NOT run against production during this update. Share the chosen password privately; never put it in a public build variable or chat.
+
+## Customer-facing Stripe branding
+
+Follow STRIPE-BRANDING.md for the account-level public name, receipt and statement settings. Per-session FedFam branding changes the checkout header only; it cannot replace required legal receipt information.
 
 ## Giving options
 

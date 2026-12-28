@@ -58,13 +58,13 @@ test("Refresh feed creates a new Facebook timeline request", async ({
   await page.goto("/");
   const section = page.locator("#national-facebook");
   await expect(section.getByRole("status")).toContainText(
-    "Scroll inside the feed",
+    "Latest from FedFam.",
   );
   const before = requests;
   await section.getByRole("button", { name: "Refresh feed" }).click();
   await expect.poll(() => requests).toBe(before + 1);
   await expect(section.getByRole("status")).toContainText(
-    "Scroll inside the feed",
+    "Latest from FedFam.",
   );
 });
 
@@ -115,7 +115,7 @@ test("direct navigation and refresh remain available when Facebook is blocked", 
   await expect(
     section.getByRole("button", { name: "Refresh feed" }),
   ).toBeEnabled();
-  await expect(section).toContainText("If the feed is blank or unavailable");
+  await expect(section).toContainText("Feed unavailable?");
 });
 
 test("the mobile section and iframe have accessible names and controls", async ({

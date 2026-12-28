@@ -1,4 +1,5 @@
 import Stripe from "stripe";
+import { fulfillmentIssues } from "../shared/fulfillment";
 import {
   body,
   readText,
@@ -210,6 +211,9 @@ async function status(request: Request, env: Env, factory: StripeFactory) {
     amount: order.amount_cents,
     currency: order.currency,
     frequency: order.frequency,
+    ...(order.kind === "pin" && order.status === "paid"
+      ? { deliveryDetailsComplete: fulfillmentIssues(order).length === 0 }
+      : {}),
   });
 }
 async function admin(
@@ -265,13 +269,20 @@ async function admin(
       search = (url.searchParams.get("q") || "").slice(0, 200);
     const offset = Math.max(
       0,
-      Math.min(100000, Number(url.searchParams.get("offset")) || 0),
+      Math.min(100000, Math.floor(Number(url.searchParams.get("offset")) || 0)),
     );
+    let pattern = "";
+    for (const char of search) {
+      const escaped = ["%", "_", "\\"].includes(char) ? "\\" + char : char;
+      if (new TextEncoder().encode(pattern + escaped).length > 46) break;
+      pattern += escaped;
+    }
+    pattern = "%" + pattern + "%";
     const result = await database(env)
       .prepare(
-        "SELECT * FROM orders WHERE id LIKE ? OR COALESCE(customer_email,'') LIKE ? OR COALESCE(customer_name,'') LIKE ? ORDER BY created_at DESC LIMIT 50 OFFSET ?",
+        "SELECT * FROM orders WHERE id LIKE ? ESCAPE '\\' OR COALESCE(customer_email,'') LIKE ? ESCAPE '\\' OR COALESCE(customer_name,'') LIKE ? ESCAPE '\\' ORDER BY created_at DESC LIMIT 50 OFFSET ?",
       )
-      .bind("%" + search + "%", "%" + search + "%", "%" + search + "%", offset)
+      .bind(pattern, pattern, pattern, offset)
       .all<Order>();
     const stock = await database(env)
       .prepare("SELECT stock FROM products WHERE id='pin'")
@@ -335,12 +346,29 @@ async function admin(
         409,
         "Only a paid pin order can be marked fulfilled.",
       );
-    await database(env)
+    if (fulfillment === "fulfilled" && fulfillmentIssues(order).length)
+      throw new HttpError(
+        409,
+        "Complete the customer's name, email, phone number and delivery address before fulfillment.",
+      );
+    const saved = await database(env)
       .prepare(
-        "UPDATE orders SET fulfillment_status=?,tracking=?,notes=?,updated_at=? WHERE id=?",
+        "UPDATE orders SET fulfillment_status=?,tracking=?,notes=?,updated_at=? WHERE id=? AND (?!='fulfilled' OR (kind='pin' AND status='paid'))",
       )
-      .bind(fulfillment, tracking, notes, Math.floor(Date.now() / 1000), id)
+      .bind(
+        fulfillment,
+        tracking,
+        notes,
+        Math.floor(Date.now() / 1000),
+        id,
+        fulfillment,
+      )
       .run();
+    if (!saved.meta.changes)
+      throw new HttpError(
+        409,
+        "The order changed. Refresh before updating fulfillment.",
+      );
     return json({ updated: true });
   }
   throw new HttpError(404, "Not found.");
@@ -395,7 +423,8 @@ export function createServer(factory: StripeFactory = stripeFactory) {
           return await status(request, env, factory);
         if (path.startsWith("/api/admin/"))
           return await admin(request, env, path, factory);
-        if (path.startsWith("/api/")) throw new HttpError(404, "Not found.");
+        if (path === "/api" || path.startsWith("/api/"))
+          throw new HttpError(404, "Not found.");
         if (!env.ASSETS) throw new HttpError(404, "Not found.");
         const response = await env.ASSETS.fetch(request);
         return response;

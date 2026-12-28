@@ -73,6 +73,89 @@ test("donation checkout retains the selected frequency and receipt email", async
     email: "donor@example.com",
   });
 });
+test("newsletter copy stays focused on FedFam and embeds its existing form", async ({
+  page,
+}) => {
+  await page.route("**/api/catalog", (route) =>
+    route.fulfill({
+      json: { product, checkoutReady: true, newsletterReady: true },
+    }),
+  );
+  await page.route("**/api/newsletter-form", (route) =>
+    route.fulfill({
+      contentType: "text/html",
+      body: "<!doctype html><html lang='en'><head><title>FedFam signup test fixture</title></head><body><main><h1>Subscribe to FedFam</h1></main></body></html>",
+    }),
+  );
+  await page.goto("/newsletter-sign-up");
+  await expect(page.getByTitle("FedFam newsletter signup")).toBeVisible();
+  await expect(page.locator("main")).not.toContainText("handled by Wix");
+  await expect(page.locator("main")).not.toContainText(
+    "Confirm your email to finish",
+  );
+  await expect(
+    page.locator("footer").getByRole("link", { name: "Privacy", exact: false }),
+  ).toBeVisible();
+});
+test("a paid return with incomplete delivery data asks for follow-up without suggesting another payment", async ({
+  page,
+}) => {
+  await page.route("**/api/orders/status?*", (route) =>
+    route.fulfill({
+      json: {
+        id: "unit-paid-incomplete",
+        kind: "pin",
+        quantity: 1,
+        amount: 1200,
+        frequency: "One time",
+        status: "paid",
+        deliveryDetailsComplete: false,
+      },
+    }),
+  );
+  await page.goto("/checkout/return?session_id=cs_test_unit_incomplete");
+  await expect(page.locator("main")).toContainText("Payment confirmed.");
+  await expect(page.locator("main")).toContainText(
+    "complete your delivery details",
+  );
+  await expect(
+    page.getByRole("button", { name: "Refresh payment status" }),
+  ).toHaveCount(0);
+});
+test("changing checkout references clears the previous confirmation", async ({
+  page,
+}) => {
+  await page.route("**/api/orders/status?*", async (route) => {
+    const id = new URL(route.request().url()).searchParams.get("session_id");
+    if (id?.endsWith("pending"))
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    return route.fulfill({
+      json: {
+        id: id || "test",
+        kind: "pin",
+        quantity: 1,
+        amount: 1200,
+        frequency: "One time",
+        status: id?.endsWith("pending") ? "awaiting_payment" : "paid",
+      },
+    });
+  });
+  await page.goto("/checkout/return?session_id=cs_test_unit_paid");
+  await expect(page.locator("main")).toContainText("Payment confirmed.");
+  await page.evaluate(() => {
+    history.pushState(
+      null,
+      "",
+      "/checkout/return?session_id=cs_test_unit_pending",
+    );
+    window.dispatchEvent(new PopStateEvent("popstate"));
+  });
+  await expect(page.locator("main")).toContainText("Checking with Stripe");
+  await expect(page.locator("main")).not.toContainText("Payment confirmed.");
+  await expect(page.locator("main")).toContainText(
+    "Payment has not yet been confirmed.",
+  );
+});
 test("no provider readiness means no usable payment button", async ({
   page,
 }) => {

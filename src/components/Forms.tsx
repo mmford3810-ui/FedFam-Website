@@ -9,10 +9,6 @@ export function NewsletterForm({ compact = false }: { compact?: boolean }) {
         <Link to="/newsletter-sign-up" className="button primary">
           Subscribe to the newsletter
         </Link>
-        <p className="fine-print">
-          Community updates from FedFam. Confirm your email after signing up.{" "}
-          <Link to="/privacy">Privacy notice</Link>
-        </p>
       </div>
     );
   return <EmbeddedNewsletterForm />;
@@ -38,10 +34,6 @@ function EmbeddedNewsletterForm() {
               : "Loading the FedFam signup form…")}
         </p>
       )}
-      <p className="fine-print">
-        Your signup is handled by Wix for FedFam. Confirm your email to finish
-        subscribing. <Link to="/privacy">Privacy notice</Link>
-      </p>
     </div>
   );
 }
@@ -110,7 +102,7 @@ export function DonationForm() {
           ? "Choose your gift, then continue to secure checkout."
           : availabilityError ||
             (catalog
-              ? "Stripe donations are being connected. You can give through Venmo or Zelle below."
+              ? "Card donations are temporarily unavailable. Please use Venmo or Zelle."
               : "Checking donation availability…")}
       </p>
       <fieldset disabled={!ready || busy}>
@@ -210,8 +202,8 @@ export function DonationForm() {
             : "Stripe checkout unavailable"}
       </button>
       <p className="fine-print">
-        Payment details are entered securely on Stripe. Recurring gifts continue
-        until cancelled; contact FedFam to manage your gift.
+        Recurring gifts continue until cancelled. Contact FedFam to change or
+        cancel your gift.
       </p>
       {error && (
         <p role="alert" className="form-error">

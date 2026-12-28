@@ -10,7 +10,7 @@
     "dev": "vite --host 127.0.0.1 --port 5174 --strictPort",
     "build": "node scripts/build-production.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 4174 --strictPort",
-    "lint": "oxlint src tests scripts worker",
+    "lint": "oxlint src tests scripts worker shared",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --config vitest.config.ts",
     "test:e2e": "playwright test",

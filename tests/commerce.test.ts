@@ -245,6 +245,19 @@ describe("native checkout and inventory", () => {
       "CA",
     );
     expect(params.phone_number_collection!.enabled).toBe(true);
+    expect(params.name_collection?.individual).toEqual({
+      enabled: true,
+      optional: false,
+    });
+    expect(params.branding_settings).toMatchObject({
+      display_name: "FedFam",
+      background_color: "#f7f5f0",
+      button_color: "#142b45",
+    });
+    expect(params.branding_settings?.logo).toEqual({
+      type: "url",
+      url: origin + "/assets/brand/fedfam-official.png",
+    });
     expect(params.allowed_payment_method_types).toEqual(["card"]);
     expect((await order()).status).toBe("awaiting_payment");
   });
@@ -304,6 +317,7 @@ describe("native checkout and inventory", () => {
     const params = create.mock
       .calls[0][0] as Stripe.Checkout.SessionCreateParams;
     expect(params.mode).toBe("subscription");
+    expect(params.branding_settings?.display_name).toBe("FedFam");
     expect(params.line_items![0].price_data!.recurring!.interval).toBe("month");
     expect(params.line_items![0].price_data!.unit_amount).toBe(2550);
     expect(await stock()).toBe(100);
@@ -359,6 +373,104 @@ describe("native checkout and inventory", () => {
   });
 });
 describe("Stripe payment verification", () => {
+  it("stores all required delivery details and exposes no contact data publicly", async () => {
+    await checkout();
+    const session = paid([...sessions.values()][0]);
+    await webhook(session);
+    const current = await order();
+    expect(current).toMatchObject({
+      customer_name: "Sample Buyer",
+      customer_email: "buyer@example.com",
+      customer_phone: "+12025550123",
+      status: "paid",
+    });
+    expect(JSON.parse(current.shipping_json!)).toMatchObject({
+      line1: "1 Test Street",
+      city: "Testville",
+      state: "VA",
+      postal_code: "00000",
+      country: "US",
+    });
+    const response = await request(
+        "/api/orders/status?session_id=" + session.id,
+      ),
+      result = (await response.json()) as Record<string, unknown>;
+    expect(result.deliveryDetailsComplete).toBe(true);
+    for (const key of [
+      "customer_name",
+      "customer_email",
+      "customer_phone",
+      "shipping_json",
+    ])
+      expect(result).not.toHaveProperty(key);
+    const login = await request("/api/admin/login", "POST", {
+        password: "fixture-admin-password",
+      }),
+      cookie = login.headers.get("set-cookie")!.split(";")[0];
+    expect(
+      (
+        await request(
+          "/api/admin/orders/" + current.id,
+          "PATCH",
+          {
+            fulfillment_status: "fulfilled",
+            tracking: "TEST-TRACKING",
+            notes: "Packed test fixture",
+          },
+          { cookie },
+        )
+      ).status,
+    ).toBe(200);
+  });
+  it("records verified payment truthfully but blocks shipping an incomplete order", async () => {
+    await checkout();
+    const session = paid([...sessions.values()][0]);
+    const incomplete = {
+      ...session,
+      customer_details: { ...session.customer_details, phone: null },
+    } as Stripe.Checkout.Session;
+    expect((await webhook(incomplete)).status).toBe(200);
+    const current = await order();
+    expect(current.status).toBe("paid");
+    const publicStatus = await request(
+      "/api/orders/status?session_id=" + session.id,
+    );
+    expect(await publicStatus.json()).toMatchObject({
+      status: "paid",
+      deliveryDetailsComplete: false,
+    });
+    const login = await request("/api/admin/login", "POST", {
+        password: "fixture-admin-password",
+      }),
+      cookie = login.headers.get("set-cookie")!.split(";")[0];
+    expect(
+      (
+        await request(
+          "/api/admin/orders/" + current.id,
+          "PATCH",
+          { fulfillment_status: "fulfilled", tracking: "", notes: "" },
+          { cookie },
+        )
+      ).status,
+    ).toBe(409);
+    expect((await order()).fulfillment_status).toBe("unfulfilled");
+  });
+  it("supports Stripe's individual-name field when the legacy name is absent", async () => {
+    await checkout();
+    const session = paid(
+      [...sessions.values()][0],
+    ) as Stripe.Checkout.Session & {
+      collected_information: { shipping_details: { name?: string } };
+    };
+    session.collected_information.shipping_details.name = "";
+    session.customer_details = {
+      ...session.customer_details,
+      individual_name: "Individual Test Buyer",
+      name: null,
+    } as Stripe.Checkout.Session.CustomerDetails;
+    expect((await webhook(session)).status).toBe(200);
+    expect((await order()).customer_name).toBe("Individual Test Buyer");
+  });
   it("rejects unsigned notifications and verifies signed payments exactly once", async () => {
     await checkout();
     const current = paid([...sessions.values()][0]);
@@ -544,7 +656,36 @@ describe("private administration and branded newsletter", () => {
     );
     expect(invalid.status).toBe(503);
   });
+  it("bounds Unicode order searches and fractional offsets without server errors", async () => {
+    const login = await request("/api/admin/login", "POST", {
+        password: "fixture-admin-password",
+      }),
+      cookie = login.headers.get("set-cookie")!.split(";")[0];
+    expect(
+      (
+        await request(
+          "/api/admin/orders?q=" +
+            encodeURIComponent("Aé".repeat(60)) +
+            "&offset=1.5",
+          "GET",
+          undefined,
+          { cookie },
+        )
+      ).status,
+    ).toBe(200);
+    expect(
+      (
+        await request(
+          "/api/admin/orders?q=" + encodeURIComponent("%_'\\\\"),
+          "GET",
+          undefined,
+          { cookie },
+        )
+      ).status,
+    ).toBe(200);
+  });
   it("does not let unknown APIs fall through to the public SPA", async () => {
+    expect((await request("/api")).status).toBe(404);
     const response = await request("/api/not-a-route");
     expect(response.status).toBe(404);
     expect(response.headers.get("content-type")).toContain("application/json");

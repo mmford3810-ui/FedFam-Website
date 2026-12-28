@@ -149,8 +149,8 @@ export function Community() {
               <article className="panel">
                 <h3>Stay in the conversation</h3>
                 <p>
-                  Explore our newsletter, Substack, and podcast pathways for
-                  information and connection.
+                  Explore our newsletter, Substack, and podcast for information
+                  and connection.
                 </p>
                 <Link className="text-link" to="/news">
                   Explore news & media
@@ -310,9 +310,9 @@ export function ShutdownInformation() {
               any current programs.
             </Notice>
             <p>
-              FedFam’s original website recorded businesses that assisted during
-              the 2018–2019 shutdown and reporting from 2023. We retain these
-              records for context, separate from today’s community directory.
+              FedFam recorded businesses that assisted during the 2018–2019
+              shutdown and reporting from 2023. We retain these records for
+              context, separate from today’s community directory.
             </p>
             <div className="archive-links">
               {archives.map((a) => (
@@ -349,8 +349,8 @@ export function HistoricalPage() {
         title={`${archive.name}: the historical record`}
       >
         <p>
-          Preserved context from FedFam’s original assistance listings. No
-          current assistance offer is implied.
+          Past assistance listings from FedFam’s community. These are not
+          current offers.
         </p>
       </PageIntro>
       <section className="section">
@@ -382,12 +382,7 @@ export function HistoricalPage() {
               </div>
             </>
           )}
-          <External
-            className="text-link"
-            href={`https://www.fedfam.org${archive.path}`}
-          >
-            View original FedFam listing
-          </External>
+
           <div className="button-row">
             <Link
               className="button secondary"
@@ -475,19 +470,14 @@ export function Podcast() {
             </p>
             <p>
               Listen for strategies, ideas, and conversations that help you
-              navigate the federal workplace. FedFam shares the podcast as a
-              community resource; production and ownership are not attributed to
-              FedFam.
+              navigate the federal workplace.
             </p>
             <div className="button-row">
               <External className="button primary" href={site.social.podcast}>
                 Visit the podcast website
               </External>
             </div>
-            <p className="fine-print">
-              Additional listening destinations were listed on FedFam’s original
-              homepage. Availability on each platform needs confirmation.
-            </p>
+
             <div className="button-row">
               {listeningLinks.map((link) => (
                 <External key={link.name} className="text-link" href={link.url}>
@@ -613,7 +603,7 @@ export function Donate() {
               </p>
               <p className="fine-print">
                 Use these details in your bank's Zelle service, or open FedFam's
-                existing Zelle code.
+                Zelle code.
               </p>
               <External
                 className="button secondary"
@@ -626,14 +616,14 @@ export function Donate() {
           <figure className="giving-art">
             <img
               src="/assets/images/fedfam-payment-methods.png"
-              alt="FedFam's existing Zelle and Venmo giving codes"
+              alt="FedFam Zelle and Venmo giving codes"
               width="2938"
               height="2463"
               loading="lazy"
             />
             <figcaption className="fine-print">
-              Scan with your banking or Venmo app. Confirm the
-              recipient before sending.
+              Scan with your banking or Venmo app. Confirm the recipient before
+              sending.
             </figcaption>
           </figure>
         </div>
@@ -665,10 +655,6 @@ export function Contact() {
                 <a href={site.phoneHref}>{site.phone}</a>
               </div>
             </div>
-            <p className="fine-print">
-              Email and telephone links open your device’s chosen application.
-              This website does not submit a message for you.
-            </p>
           </div>
           <div className="panel">
             <h2>Find the right starting point.</h2>
