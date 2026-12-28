@@ -56,9 +56,8 @@ VITE_DEPLOY_ENV=production
 VITE_PUBLIC_ORIGIN=https://fedfam-website.mmford3810.workers.dev
 ```
 
-VITE_MEMBER_LOGIN_URL is optional for this update. Set it to a separate verified
-member service before moving fedfam.org; pointing it to this site's /dashboard
-would cause a loop. Existing membership migration remains a client action item.
+Member access is intentionally Coming soon. No legacy member URL is used, and
+VITE_MEMBER_LOGIN_URL is not required. A future member service is separate work.
 
 Remove obsolete build settings VITE_NEWSLETTER_SIGNUP_URL, VITE_SHOP_URL,
 VITE_DONATION_URL, VITE_NEWSLETTER_ENDPOINT, VITE_DONATION_ENDPOINT, and

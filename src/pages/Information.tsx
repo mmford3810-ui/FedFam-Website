@@ -781,29 +781,15 @@ export function Accessibility() {
 export function Dashboard() {
   return (
     <>
-      <PageIntro eyebrow="Your FedFam account" title="Member sign in.">
-        <p>Access your membership or get help with an existing account.</p>
+      <PageIntro eyebrow="Your FedFam account" title="Member access.">
+        <p>A new space for your FedFam membership.</p>
       </PageIntro>
       <section className="section">
         <div className="container prose">
-          <h2>Your connection to FedFam</h2>
-          {site.memberLoginUrl ? (
-            <>
-              <p>Continue to the member service to sign in securely.</p>
-              <External href={site.memberLoginUrl} className="button primary">
-                Sign in to your account
-              </External>
-            </>
-          ) : (
-            <p>
-              For help accessing your membership,{" "}
-              <Link to="/contact">contact FedFam</Link>.
-            </p>
-          )}
-          <h2>Public resources are open</h2>
+          <h2>Coming soon.</h2>
           <p>
-            Explore the resource center and community directory without an
-            account. Facebook groups manage their own membership and access.
+            We’re building a new member experience. In the meantime, explore
+            FedFam’s resources and community.
           </p>
           <div className="button-row">
             <Link className="button primary" to="/resources">

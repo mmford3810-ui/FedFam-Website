@@ -53,12 +53,12 @@ it("rejects obsolete hosted store and donation configuration", () => {
       problems({ ...configured, [key]: "https://old.fedfam.org" }),
     ).not.toEqual([]);
 });
-it("keeps member migration as an explicit launch action item", () => {
+it("allows launch with member access intentionally marked coming soon", () => {
   expect(
     problems(
       { VITE_PUBLIC_ORIGIN: "https://www.fedfam.org" },
       "productionProblems",
     ),
-  ).toHaveLength(1);
+  ).toHaveLength(0);
   expect(problems(configured, "productionProblems")).toEqual([]);
 });

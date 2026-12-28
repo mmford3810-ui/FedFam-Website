@@ -1,5 +1,5 @@
 import identity from "../content/identity.json";
-import { legacyWixServices } from "./wix";
+
 function httpsUrl(value: string | undefined) {
   if (!value) return "";
   try {
@@ -13,10 +13,6 @@ function httpsUrl(value: string | undefined) {
 }
 const environment =
   import.meta.env.VITE_DEPLOY_ENV === "production" ? "production" : "staging";
-const legacy = legacyWixServices(
-  environment,
-  typeof window === "undefined" ? "" : window.location.hostname,
-);
 export const site = {
   ...identity,
   environment,
@@ -27,9 +23,7 @@ export const site = {
   newsletterSignupUrl: "/newsletter-sign-up",
   donationEndpoint: "/api/donations",
   checkoutOrigins: ["https://checkout.stripe.com"],
-  memberLoginUrl: httpsUrl(
-    import.meta.env.VITE_MEMBER_LOGIN_URL || legacy.memberLoginUrl,
-  ),
+  memberLoginUrl: "",
   announcement: {
     enabled: true,
     text: "Explore federal workforce shutdown assistance and financial resources.",

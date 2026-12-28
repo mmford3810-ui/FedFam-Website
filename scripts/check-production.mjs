@@ -70,12 +70,7 @@ export function productionBuildProblems(env) {
   return problems;
 }
 export function productionProblems(env) {
-  const problems = productionBuildProblems(env);
-  if (!env.VITE_MEMBER_LOGIN_URL)
-    problems.push(
-      "Set an independent member sign-in URL before moving the fedfam.org domain.",
-    );
-  return problems;
+  return productionBuildProblems(env);
 }
 export function requireProductionBuildConfiguration(env) {
   const problems = productionBuildProblems(env);

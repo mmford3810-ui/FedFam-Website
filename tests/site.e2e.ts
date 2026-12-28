@@ -470,3 +470,29 @@ test("Pages trailing-slash routes retain correct content and metadata", async ({
   );
   await expect(page.locator("main")).not.toContainText("Page not found");
 });
+
+test("member access is coming soon with no legacy sign-in", async ({
+  page,
+}) => {
+  await page.goto("/dashboard");
+  await expect(
+    page.getByRole("heading", { name: "Coming soon.", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.locator("main a[href='https://www.fedfam.org/dashboard']"),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("link", { name: "Sign in to your account", exact: true }),
+  ).toHaveCount(0);
+});
+test("newsletter panel uses a compact frame at desktop and phone widths", async ({
+  page,
+}) => {
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 950 });
+    await page.goto("/newsletter-sign-up");
+    const frame = page.getByTitle("FedFam newsletter signup");
+    await expect(frame).toBeVisible();
+    expect((await frame.boundingBox())!.height).toBe(width === 390 ? 460 : 400);
+  }
+});

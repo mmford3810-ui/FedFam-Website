@@ -69,8 +69,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\scripts\rotate-admin-
 
 ## Before moving fedfam.org
 
-Supply an independent member sign-in URL; the current transition still uses Wix
-membership at the original domain. Do not point the replacement back to itself.
+Member access is intentionally Coming soon, with no legacy sign-in redirect.
+A future member service is separate development and is not a domain-cutover blocker.
 Update the canonical origins/webhook in a separately authorized cutover, preserve
 email DNS/CRM and confirm backup/rollback access. This finishing update does NOT
 move DNS, cancel Wix or claim that membership migration is complete.
@@ -78,3 +78,5 @@ move DNS, cancel Wix or claim that membership migration is complete.
 The mobile app remains paused after Phase 2. Its Phase 3 work and account setup
 are separate from this website. Its website-baseline isolation check must be
 reviewed against this intentional website update when app work resumes.
+
+Member/newsletter finishing update: member access is Coming soon; newsletter frame height is 400px on desktop and 460px on mobile, measured against the existing embedded form.

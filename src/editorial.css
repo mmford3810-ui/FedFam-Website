@@ -2681,7 +2681,8 @@ select {
 /* Native storefront, giving options, and private order tools. */
 .newsletter-embed {
   width: 100%;
-  min-height: 560px;
+  height: 400px;
+  min-height: 0;
   border: 0;
   background: var(--white);
   display: block;
@@ -2873,7 +2874,7 @@ select {
     gap: 12px;
   }
   .newsletter-embed {
-    min-height: 600px;
+    height: 460px;
   }
 }
 

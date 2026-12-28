@@ -35,8 +35,7 @@ Start with PRODUCTION-HANDOFF.md and STRIPE-BRANDING.md for the latest finishing
 
 ## Before moving fedfam.org
 
-- Supply an independent working member sign-in service or resolve membership
-  migration. The existing /dashboard link cannot point back to the replacement.
+- Member access is intentionally Coming soon; develop its sign-in service later.
 - Verify all client-approved policies and contact information.
 - Confirm DNS ownership and preserve MX/SPF/DKIM/DMARC.
 - Update the public build origin, Worker origin, and Stripe webhook together.
