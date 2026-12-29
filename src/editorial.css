@@ -2217,6 +2217,9 @@ select {
   .channel-notes article {
     padding: 25px 0;
   }
+  .channel-notes article:last-child {
+    border-bottom: 0;
+  }
   .channel-notes h3 {
     font-size: 1.6rem;
   }
