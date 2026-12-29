@@ -201,7 +201,7 @@ export default function Home() {
           </div>
         </div>
       </section>
-      <section className="section">
+      <section className="section community-channels-section">
         <div className="container">
           <SectionHeading
             eyebrow="Listen, read, stay in touch"

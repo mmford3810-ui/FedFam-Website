@@ -2219,6 +2219,10 @@ select {
   }
   .channel-notes article:last-child {
     border-bottom: 0;
+    padding-bottom: 0;
+  }
+  .community-channels-section {
+    padding-bottom: 32px;
   }
   .channel-notes h3 {
     font-size: 1.6rem;
