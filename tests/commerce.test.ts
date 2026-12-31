@@ -691,3 +691,98 @@ describe("private administration and branded newsletter", () => {
     expect(response.headers.get("content-type")).toContain("application/json");
   });
 });
+
+describe("security boundaries", () => {
+  it("protects successful, rejected, and redirect API responses consistently", async () => {
+    for (const path of [
+      "/api/catalog",
+      "/api/admin/session",
+      "/api/not-a-route",
+      "/api/newsletter-form",
+    ]) {
+      const response = await request(path);
+      expect(response.headers.get("cache-control")).toBe("no-store, private");
+      expect(response.headers.get("referrer-policy")).toBe("no-referrer");
+      expect(response.headers.get("x-content-type-options")).toBe("nosniff");
+      expect(response.headers.get("x-frame-options")).toBe("DENY");
+      expect(response.headers.get("strict-transport-security")).toBe(
+        "max-age=31536000",
+      );
+      expect(response.headers.get("content-security-policy")).toContain(
+        "default-src 'none'",
+      );
+      expect(response.headers.has("access-control-allow-origin")).toBe(false);
+    }
+  });
+  it("binds checkout retries to the original email without creating another Stripe session", async () => {
+    const idempotencyKey = crypto.randomUUID();
+    expect((await checkout("pin", { idempotencyKey })).status).toBe(200);
+    expect(
+      (await checkout("pin", { idempotencyKey, email: "another@example.com" }))
+        .status,
+    ).toBe(409);
+    expect((await checkout("pin", { idempotencyKey })).status).toBe(200);
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(await stock()).toBe(99);
+  });
+  it("blocks excessive checkout requests before contacting Stripe", async () => {
+    for (let i = 0; i < 12; i++) expect((await checkout()).status).toBe(200);
+    expect((await checkout()).status).toBe(429);
+    expect(fake.accounts.retrieveCurrent).toHaveBeenCalledTimes(12);
+    expect(create).toHaveBeenCalledTimes(12);
+  });
+  it("requires a real JSON media type for mutations", async () => {
+    const response = await request(
+      "/api/checkout/pin",
+      "POST",
+      {
+        email: "buyer@example.com",
+        quantity: 1,
+        idempotencyKey: crypto.randomUUID(),
+      },
+      { "content-type": "text/plain;application/json" },
+    );
+    expect(response.status).toBe(415);
+    expect(fake.accounts.retrieveCurrent).not.toHaveBeenCalled();
+    expect(create).not.toHaveBeenCalled();
+    expect(await stock()).toBe(100);
+  });
+  it("rejects cross-site reads of private order data even with an admin cookie", async () => {
+    const login = await request("/api/admin/login", "POST", {
+      password: "fixture-admin-password",
+    });
+    const cookie = login.headers.get("set-cookie")!.split(";")[0];
+    expect(
+      (
+        await request("/api/admin/orders", "GET", undefined, {
+          cookie,
+          origin: "https://other.test",
+        })
+      ).status,
+    ).toBe(403);
+    expect(
+      (
+        await request("/api/admin/orders", "GET", undefined, {
+          cookie,
+          "sec-fetch-site": "cross-site",
+        })
+      ).status,
+    ).toBe(403);
+    expect(
+      (await request("/api/admin/orders", "GET", undefined, { cookie })).status,
+    ).toBe(200);
+  });
+  it("rejects credential-bearing and nonstandard-port newsletter redirects", async () => {
+    for (const url of [
+      "https://user:pass@fedfam.wixforms.com/f/123",
+      "https://fedfam.wixforms.com:8443/f/123",
+    ]) {
+      const response = await server.fetch(
+        new Request(origin + "/api/newsletter-form"),
+        { ...env, WIX_NEWSLETTER_FORM_URL: url },
+      );
+      expect(response.status).toBe(503);
+      expect(response.headers.has("location")).toBe(false);
+    }
+  });
+});

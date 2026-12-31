@@ -67,6 +67,15 @@ it("production metadata is indexable, preserves archives and redirects, and excl
       "frame-src 'self' https://www.facebook.com",
     );
     expect(await read("_headers")).not.toContain("X-Robots-Tag: noindex");
+    const headers = await read("_headers");
+    expect(headers).toContain("Strict-Transport-Security: max-age=31536000");
+    expect(headers).toContain("upgrade-insecure-requests");
+    for (const route of ["admin", "checkout"])
+      expect(headers).toContain(
+        "/" +
+          route +
+          "/*\n  ! Cache-Control\n  Cache-Control: no-store, private\n  ! Referrer-Policy\n  Referrer-Policy: no-referrer",
+      );
     await expect(read("mobile-preview.html")).rejects.toThrow();
     const archives = JSON.parse(
       await fs.readFile(

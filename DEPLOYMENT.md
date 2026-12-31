@@ -177,3 +177,11 @@ a webhook for the new canonical origin.
 
 Review the D1 backup/restore controls and Cloudflare version rollback before
 cutover. Rolling back code does not undo database changes or Stripe payments.
+
+
+## Security handover
+
+See [SECURITY-REVIEW.md](SECURITY-REVIEW.md) for the December 30 security changes,
+remaining development-tool advisories, private admin password rotation, MFA/Access
+recommendations, and backup/retention actions. Never put server credentials in VITE_
+variables. Recheck npm audit --omit=dev and npm run scan:secrets before releases.

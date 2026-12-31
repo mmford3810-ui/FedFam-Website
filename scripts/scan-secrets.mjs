@@ -54,73 +54,118 @@ function isText(file) {
     )
   );
 }
-export async function scanProject({ history = false } = {}) {
-  const root = process.cwd();
+// Credential files are reported by path when tracked, never opened. Ignored
+// local files stay private; compiled public assets are checked separately.
+export function isPrivateFile(file) {
+  const normalized = file.replaceAll("\\", "/");
+  const name = path.posix.basename(normalized);
+  if (name.endsWith(".example")) return false;
+  return (
+    /^(?:\.env(?:\..*)?|\.dev\.vars(?:\..*)?|\.npmrc(?:\..*)?|credentials\.json|service[-_]?account.*\.json)$/i.test(
+      name,
+    ) ||
+    /\.(?:pem|key|p12|pfx)$/i.test(name) ||
+    /(?:^|\/)(?:private|exports|backups|\.aws|\.ssh|\.stripe|\.wrangler)(?:\/|$)/i.test(
+      normalized,
+    )
+  );
+}
+export async function scanProject({
+  history = false,
+  root = process.cwd(),
+} = {}) {
+  root = path.resolve(root);
   const git = ["-c", "safe.directory=" + root.replaceAll("\\", "/")];
+  const runGit = (args) =>
+    execFileSync("git", [...git, ...args], {
+      cwd: root,
+      encoding: "utf8",
+      windowsHide: true,
+      maxBuffer: 16 * 1024 * 1024,
+    });
   const findings = [];
   let workingFiles = 0,
     historyBlobs = 0,
     skippedLargeText = 0;
-  async function walk(directory) {
-    for (const entry of await fs.readdir(directory, { withFileTypes: true })) {
+  const tracked = new Set(
+    runGit(["ls-files", "--cached", "-z"]).split("\0").filter(Boolean),
+  );
+  const files = new Set(
+    runGit(["ls-files", "--cached", "--others", "--exclude-standard", "-z"])
+      .split("\0")
+      .filter(Boolean),
+  );
+  async function scanFile(relative) {
+    if (isPrivateFile(relative)) {
+      if (tracked.has(relative))
+        findings.push({
+          file: relative,
+          line: 0,
+          rule: "tracked-private-file",
+        });
+      return;
+    }
+    if (!isText(relative)) return;
+    const file = path.join(root, relative);
+    const stat = await fs.lstat(file).catch(() => null);
+    if (!stat?.isFile() || stat.isSymbolicLink()) return;
+    if (stat.size > 5 * 1024 * 1024) {
+      skippedLargeText++;
+      return;
+    }
+    const data = await fs.readFile(file);
+    if (data.includes(0)) return;
+    workingFiles++;
+    findings.push(...scanText(data.toString("utf8"), relative));
+  }
+  for (const file of files) await scanFile(file);
+  async function walkPublic(directory) {
+    for (const entry of await fs
+      .readdir(directory, { withFileTypes: true })
+      .catch(() => [])) {
       if (entry.isSymbolicLink()) continue;
       const file = path.join(directory, entry.name);
-      if (entry.isDirectory()) {
-        if (
-          ![
-            "node_modules",
-            ".git",
-            ".npm-cache",
-            ".cache",
-            ".wrangler",
-            "playwright-report",
-            "test-results",
-          ].includes(entry.name)
-        )
-          await walk(file);
-      } else if (isText(file)) {
-        const stat = await fs.stat(file);
-        if (stat.size > 5 * 1024 * 1024) {
-          skippedLargeText++;
-          continue;
-        }
-        const data = await fs.readFile(file);
-        if (data.includes(0)) continue;
-        workingFiles++;
-        findings.push(
-          ...scanText(
-            data.toString("utf8"),
-            path.relative(root, file).replaceAll("\\", "/"),
-          ),
-        );
+      if (entry.isDirectory()) await walkPublic(file);
+      else {
+        const relative = path.relative(root, file).replaceAll("\\", "/");
+        // A private-looking file in deployable output is itself a leak risk.
+        if (isPrivateFile(relative))
+          findings.push({
+            file: relative,
+            line: 0,
+            rule: "public-private-file",
+          });
+        else if (!files.has(relative)) await scanFile(relative);
       }
     }
   }
-  await walk(root);
+  await walkPublic(path.join(root, "dist"));
   if (history) {
-    const objects = execFileSync(
-      "git",
-      [...git, "rev-list", "--objects", "--all"],
-      { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 },
-    );
+    const objects = runGit(["rev-list", "--objects", "--all"]);
     const seen = new Set();
     for (const line of objects.trim().split("\n")) {
       const split = line.indexOf(" ");
       if (split < 0) continue;
       const oid = line.slice(0, split),
         file = line.slice(split + 1);
+      if (isPrivateFile(file)) {
+        findings.push({
+          file: "history/" + oid.slice(0, 12) + "/" + file,
+          line: 0,
+          rule: "tracked-private-file",
+        });
+        continue;
+      }
       if (seen.has(oid) || !isText(file)) continue;
       seen.add(oid);
-      const size = Number(
-        execFileSync("git", [...git, "cat-file", "-s", oid], {
-          encoding: "utf8",
-        }).trim(),
-      );
+      const size = Number(runGit(["cat-file", "-s", oid]).trim());
       if (size > 5 * 1024 * 1024) {
         skippedLargeText++;
         continue;
       }
       const data = execFileSync("git", [...git, "cat-file", "-p", oid], {
+        cwd: root,
+        windowsHide: true,
         maxBuffer: 6 * 1024 * 1024,
       });
       if (data.includes(0)) continue;
@@ -132,7 +177,9 @@ export async function scanProject({ history = false } = {}) {
         ),
       );
     }
-    const config = await fs.readFile(".git/config", "utf8").catch(() => "");
+    const config = await fs
+      .readFile(path.join(root, ".git/config"), "utf8")
+      .catch(() => "");
     findings.push(...scanText(config, ".git/config"));
   }
   return {
@@ -141,9 +188,10 @@ export async function scanProject({ history = false } = {}) {
     skippedLargeText,
     findings,
     scope:
-      "Common credential signatures and literal assignments in project text and reachable Git history; binaries and archives are not inspected.",
+      "Common credential signatures in Git-visible source, built public assets and optionally reachable Git history. Ignored local files and real credential files are not read; tracked credential paths are reported. Binaries and archives are not inspected.",
   };
 }
+
 if (
   process.argv[1] &&
   import.meta.url === pathToFileURL(process.argv[1]).href

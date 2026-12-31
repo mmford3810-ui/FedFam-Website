@@ -136,10 +136,12 @@ fs.writeFileSync(
 );
 fs.writeFileSync(
   "dist/_headers",
-  "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n" +
+  "/*\n  Strict-Transport-Security: max-age=31536000\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n" +
     "  X-Frame-Options: DENY\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n" +
-    "  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'self' https://www.facebook.com https://*.wixforms.com; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'\n" +
-    (production ? "" : "  X-Robots-Tag: noindex, nofollow\n"),
+    "  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'self' https://www.facebook.com https://*.wixforms.com; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests\n" +
+    (production ? "" : "  X-Robots-Tag: noindex, nofollow\n") +
+    "\n/admin/*\n  ! Cache-Control\n  Cache-Control: no-store, private\n  ! Referrer-Policy\n  Referrer-Policy: no-referrer\n" +
+    "\n/checkout/*\n  ! Cache-Control\n  Cache-Control: no-store, private\n  ! Referrer-Policy\n  Referrer-Policy: no-referrer\n",
 );
 const redirects = [
   ["/copy-of-home", "/"],

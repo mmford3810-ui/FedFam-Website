@@ -3,7 +3,7 @@
     "name": "Alabama",
     "designation": "State community",
     "region": "South",
-    "url": "http://www.facebook.com/groups/fedfamalabama/",
+    "url": "https://www.facebook.com/groups/fedfamalabama/",
     "description": "A place for federal employees, contractors, and families connected to Alabama.",
     "verificationStatus": "source-listed"
   },
@@ -35,7 +35,7 @@
     "name": "Dakotas",
     "designation": "Regional community",
     "region": "Midwest",
-    "url": "http://www.facebook.com/groups/fedfamdakotas/",
+    "url": "https://www.facebook.com/groups/fedfamdakotas/",
     "description": "A place for federal employees, contractors, and families connected to Dakotas.",
     "verificationStatus": "source-listed"
   },
@@ -99,7 +99,7 @@
     "name": "Maryland",
     "designation": "State community",
     "region": "South",
-    "url": "http://www.facebook.com/groups/fedfammaryland/",
+    "url": "https://www.facebook.com/groups/fedfammaryland/",
     "description": "A place for federal employees, contractors, and families connected to Maryland.",
     "verificationStatus": "source-listed"
   },
@@ -187,7 +187,7 @@
     "name": "Pennsylvania",
     "designation": "State community",
     "region": "Northeast",
-    "url": "http://www.facebook.com/groups/fedfampennsylvania/",
+    "url": "https://www.facebook.com/groups/fedfampennsylvania/",
     "description": "A place for federal employees, contractors, and families connected to Pennsylvania.",
     "verificationStatus": "source-listed"
   },
@@ -211,7 +211,7 @@
     "name": "Texas",
     "designation": "State community",
     "region": "South",
-    "url": "http://www.facebook.com/groups/fedfamtexas/",
+    "url": "https://www.facebook.com/groups/fedfamtexas/",
     "description": "A place for federal employees, contractors, and families connected to Texas.",
     "verificationStatus": "source-listed"
   },
@@ -219,7 +219,7 @@
     "name": "Virginia",
     "designation": "State community",
     "region": "South",
-    "url": "http://www.facebook.com/groups/fedfamvirginia/",
+    "url": "https://www.facebook.com/groups/fedfamvirginia/",
     "description": "A place for federal employees, contractors, and families connected to Virginia.",
     "verificationStatus": "source-listed"
   },
@@ -235,7 +235,7 @@
     "name": "Washington State",
     "designation": "State community",
     "region": "West",
-    "url": "http://www.facebook.com/groups/fedfamwashingtonstate/",
+    "url": "https://www.facebook.com/groups/fedfamwashingtonstate/",
     "description": "A place for federal employees, contractors, and families connected to Washington State.",
     "verificationStatus": "source-listed"
   },
@@ -243,7 +243,7 @@
     "name": "West Virginia",
     "designation": "State community",
     "region": "South",
-    "url": "http://www.facebook.com/groups/fedfamwestvirginia",
+    "url": "https://www.facebook.com/groups/fedfamwestvirginia",
     "description": "A place for federal employees, contractors, and families connected to West Virginia.",
     "verificationStatus": "source-listed"
   }

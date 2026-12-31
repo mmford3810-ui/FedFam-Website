@@ -36,7 +36,6 @@ async function beginCheckout(
   factory: StripeFactory,
 ) {
   sameOrigin(request, env);
-  const stripe = await client(env, factory);
   await rateLimit(request, env, "checkout", 12, 600);
   const data = await body(request),
     contact = email(data.email),
@@ -67,12 +66,14 @@ async function beginCheckout(
       throw new HttpError(400, "Choose a donation frequency.");
     frequency = data.frequency as Order["frequency"];
   }
+  const stripe = await client(env, factory);
   let order = await database(env)
     .prepare("SELECT * FROM orders WHERE request_key=?")
     .bind(requestKey)
     .first<Order>();
   if (order) {
     if (
+      order.customer_email !== contact ||
       order.kind !== kind ||
       order.quantity !== quantity ||
       order.amount_cents !== amount ||
@@ -98,6 +99,7 @@ async function beginCheckout(
       quantity,
       amount_cents: amount,
       frequency,
+      customer_email: contact,
     });
   } catch (error) {
     const existing = await database(env)
@@ -105,6 +107,7 @@ async function beginCheckout(
       .bind(requestKey)
       .first<Order>();
     if (
+      existing?.customer_email === contact &&
       existing?.checkout_url &&
       existing.kind === kind &&
       existing.quantity === quantity &&
@@ -226,6 +229,9 @@ async function admin(
     return login(request, env);
   if (path === "/api/admin/logout" && request.method === "POST")
     return logout(request, env);
+  if (request.headers.has("origin")) sameOrigin(request, env);
+  if (request.headers.get("sec-fetch-site") === "cross-site")
+    throw new HttpError(403, "This request must start on the FedFam website.");
   await requireAdmin(request, env);
   if (
     path.startsWith("/api/admin/orders/") &&
@@ -374,7 +380,7 @@ async function admin(
   throw new HttpError(404, "Not found.");
 }
 export function createServer(factory: StripeFactory = stripeFactory) {
-  return {
+  const server = {
     async fetch(request: Request, env: Env): Promise<Response> {
       const url = new URL(request.url),
         path = url.pathname.replace(/\/$/, "") || "/";
@@ -388,6 +394,9 @@ export function createServer(factory: StripeFactory = stripeFactory) {
           }
           if (
             form.protocol !== "https:" ||
+            !!form.username ||
+            !!form.password ||
+            !!form.port ||
             !form.hostname.endsWith(".wixforms.com") ||
             !form.pathname.startsWith("/f/")
           )
@@ -450,6 +459,34 @@ export function createServer(factory: StripeFactory = stripeFactory) {
     },
     async scheduled(_controller: unknown, env: Env) {
       await reconcile(env, factory);
+    },
+  };
+  return {
+    ...server,
+    async fetch(request: Request, env: Env) {
+      const response = await server.fetch(request, env);
+      const path = new URL(request.url).pathname;
+      if (path !== "/api" && !path.startsWith("/api/")) return response;
+      const headers = new Headers(response.headers);
+      headers.set("Cache-Control", "no-store, private");
+      headers.set("Referrer-Policy", "no-referrer");
+      headers.set("X-Content-Type-Options", "nosniff");
+      headers.set("X-Frame-Options", "DENY");
+      headers.set(
+        "Permissions-Policy",
+        "camera=(), microphone=(), geolocation=()",
+      );
+      headers.set(
+        "Content-Security-Policy",
+        "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+      );
+      if (new URL(request.url).protocol === "https:")
+        headers.set("Strict-Transport-Security", "max-age=31536000");
+      return new Response(response.body, {
+        status: response.status,
+        statusText: response.statusText,
+        headers,
+      });
     },
   };
 }

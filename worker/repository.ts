@@ -25,13 +25,19 @@ export async function reserveOrder(
   env: Env,
   order: Pick<
     Order,
-    "id" | "request_key" | "kind" | "quantity" | "amount_cents" | "frequency"
+    | "id"
+    | "request_key"
+    | "kind"
+    | "quantity"
+    | "amount_cents"
+    | "frequency"
+    | "customer_email"
   >,
 ) {
   const db = database(env),
     now = Math.floor(Date.now() / 1000);
   const insert =
-    "INSERT INTO orders(id,request_key,kind,quantity,amount_cents,currency,frequency,reserved,created_at,updated_at,expires_at) ";
+    "INSERT INTO orders(id,request_key,kind,quantity,amount_cents,currency,frequency,customer_email,reserved,created_at,updated_at,expires_at) ";
   if (order.kind === "pin") {
     const result = await db.batch([
       db
@@ -40,7 +46,9 @@ export async function reserveOrder(
         )
         .bind(order.quantity, order.quantity),
       db
-        .prepare(insert + "SELECT ?,?,?,?,?, 'usd',?,1,?,?,? WHERE changes()=1")
+        .prepare(
+          insert + "SELECT ?,?,?,?,?, 'usd',?,?,1,?,?,? WHERE changes()=1",
+        )
         .bind(
           order.id,
           order.request_key,
@@ -48,6 +56,7 @@ export async function reserveOrder(
           order.quantity,
           order.amount_cents,
           order.frequency,
+          order.customer_email,
           now,
           now,
           now + 1860,
@@ -57,7 +66,7 @@ export async function reserveOrder(
       throw new HttpError(409, "There is not enough stock for that quantity.");
   } else {
     await db
-      .prepare(insert + "VALUES(?,?,?,?,?,'usd',?,0,?,?,?)")
+      .prepare(insert + "VALUES(?,?,?,?,?,'usd',?,?,0,?,?,?)")
       .bind(
         order.id,
         order.request_key,
@@ -65,6 +74,7 @@ export async function reserveOrder(
         1,
         order.amount_cents,
         order.frequency,
+        order.customer_email,
         now,
         now,
         now + 1860,

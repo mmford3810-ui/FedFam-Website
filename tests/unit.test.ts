@@ -10,6 +10,12 @@ import { validEmail, validAmount } from "../src/services/adapters";
 describe("content integrity and discovery", () => {
   it("preserves the 31 source-listed directory entries with exact destinations", () => {
     expect(communities).toHaveLength(31);
+    expect(
+      communities.every(
+        (community) =>
+          !community.url || new URL(community.url).protocol === "https:",
+      ),
+    ).toBe(true);
     expect(new Set(communities.map((c) => c.name)).size).toBe(31);
     expect(communities.find((c) => c.name === "DMV")?.url).toBe(
       "https://www.facebook.com/groups/fedfamDMV",

@@ -97,7 +97,10 @@ export async function readText(request: Request, maximum: number) {
   }
 }
 export async function body(request: Request): Promise<Record<string, unknown>> {
-  if (!request.headers.get("content-type")?.includes("application/json"))
+  if (
+    request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !==
+    "application/json"
+  )
     throw new HttpError(415, "Send a JSON request.");
   const text = await readText(request, 16384);
   if (text.length > 16384) throw new HttpError(413, "Request is too large.");
